@@ -1,0 +1,108 @@
+{
+  "pick_plate_from_drawer_put_pink_cube_ep1": {
+    "cache_key": "2a38acd0c6acec6c83cdadfc3728ca7f5fbce753959c4ba4d2ab8f3a02909336",
+    "plan_id": "96716592f8f38953f7dfcf7b679977a2b9a5e50fd0f33dad1a45ec1ce14665a2",
+    "model": "gpt-6.2-sol",
+    "api": "responses",
+    "instruction": "Use the right arm to place the pink block on the drawer onto the table, and use the left arm to place the blue block onto the pink block.",
+    "experience_ids": [
+      "placement_before_occlusion",
+      "close_then_lift",
+      "covered_destination"
+    ],
+    "generation_attempts": 1,
+    "raw": "{\n  \"rules\": [\n    {\n      \"applicability\": \"Do the release views show the right jaws opening after visibly carrying the pink block, with a view of what happened immediately afterward?\",\n      \"arm\": \"right\",\n      \"delay_ms\": 550,\n      \"evidence\": \"RELEASE\",\n      \"fault\": \"FAILED_ACTION\",\n      \"id\": \"pink_on_table\",\n      \"question\": \"After the right jaws open, is the pink block resting in the tabletop area outside the drawer?\",\n      \"recovery\": {\n        \"high\": \"先把粉色块放到桌面上\",\n        \"low\": \"若粉色块未落在桌面上，用右爪重新抓取，移到远离抽屉边缘的空桌面后松开\",\n        \"verify\": \"右爪退开后，粉色块留在抽屉外的桌面上\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"粉色块落桌\",\n      \"trigger\": \"GRIPPER_OPEN\",\n      \"verification\": \"Compared with the pre-opening view, does the pink block stay in place on the tabletop as the right jaws move clear?\"\n    },\n    {\n      \"applicability\": \"Do the attempt views show the right jaws closing at the pink block and then lifting away from the drawer, whether or not they hold it?\",\n      \"arm\": \"right\",\n      \"delay_ms\": 320,\n      \"evidence\": \"ATTEMPT\",\n      \"fault\": \"MISSED_GRASP\",\n      \"id\": \"pink_lift\",\n      \"question\": \"Did the pink block rise from the drawer with the right jaws after they closed?\",\n      \"recovery\": {\n        \"high\": \"用右爪抓起粉色块\",\n        \"low\": \"若右爪空提且粉色块仍在抽屉上，对准粉色块两侧后重新夹取并抬起\",\n        \"verify\": \"粉色块随右爪抬离抽屉\"\n      },\n      \"requires\": \"LIFT\",\n      \"stage\": \"右爪提起粉色块\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"verification\": \"Is the pink block visibly between the raised right jaws?\"\n    },\n    {\n      \"applicability\": \"Do the attempt views show the left jaws closing at the blue block and then lifting away from its starting position, whether or not they hold it?\",\n      \"arm\": \"left\",\n      \"delay_ms\": 320,\n      \"evidence\": \"ATTEMPT\",\n      \"fault\": \"MISSED_GRASP\",\n      \"id\": \"blue_lift\",\n      \"question\": \"Did the blue block rise with the left jaws after they closed?\",\n      \"recovery\": {\n        \"high\": \"用左爪抓起蓝色块\",\n        \"low\": \"若左爪空提且蓝色块仍在原处，对准蓝色块两侧后重新夹取并抬起\",\n        \"verify\": \"蓝色块离开原位并随左爪抬起\"\n      },\n      \"requires\": \"LIFT\",\n      \"stage\": \"左爪提起蓝色块\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"verification\": \"Is the blue block visibly between the raised left jaws?\"\n    },\n    {\n      \"applicability\": \"\",\n      \"arm\": \"left\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"id\": \"blue_on_pink\",\n      \"question\": \"In the final view, is the blue block visibly stacked on top of the pink block?\",\n      \"recovery\": {\n        \"high\": \"让蓝色块叠在粉色块上\",\n        \"low\": \"若蓝色块未叠好，用左爪重新抓取，对准粉色块顶面后放下\",\n        \"verify\": \"蓝色块稳定地叠在粉色块上\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"蓝粉叠放结果\",\n      \"trigger\": \"END\",\n      \"verification\": \"\"\n    }\n  ]\n}",
+    "rules": [
+      {
+        "applicability": "Do the release views show the right jaws opening after visibly carrying the pink block, with a view of what happened immediately afterward?",
+        "arm": "right",
+        "delay_ms": 550,
+        "evidence": "RELEASE",
+        "fault": "FAILED_ACTION",
+        "id": "pink_on_table",
+        "question": "After the right jaws open, is the pink block resting in the tabletop area outside the drawer?",
+        "recovery": {
+          "high": "先把粉色块放到桌面上",
+          "low": "若粉色块未落在桌面上，用右爪重新抓取，移到远离抽屉边缘的空桌面后松开",
+          "verify": "右爪退开后，粉色块留在抽屉外的桌面上"
+        },
+        "requires": "NONE",
+        "stage": "粉色块落桌",
+        "trigger": "GRIPPER_OPEN",
+        "verification": "Compared with the pre-opening view, does the pink block stay in place on the tabletop as the right jaws move clear?"
+      },
+      {
+        "applicability": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "arm": "right",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "id": "pink_lift",
+        "question": "Did the pink block rise from the drawer with the right jaws after they closed?",
+        "recovery": {
+          "high": "用右爪抓起粉色块",
+          "low": "若右爪空提且粉色块仍在抽屉上，对准粉色块两侧后重新夹取并抬起",
+          "verify": "粉色块随右爪抬离抽屉"
+        },
+        "requires": "LIFT",
+        "stage": "右爪提起粉色块",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "verification": "Is the pink block visibly between the raised right jaws?"
+      },
+      {
+        "applicability": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "arm": "left",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "id": "blue_lift",
+        "question": "Did the blue block rise with the left jaws after they closed?",
+        "recovery": {
+          "high": "用左爪抓起蓝色块",
+          "low": "若左爪空提且蓝色块仍在原处，对准蓝色块两侧后重新夹取并抬起",
+          "verify": "蓝色块离开原位并随左爪抬起"
+        },
+        "requires": "LIFT",
+        "stage": "左爪提起蓝色块",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "verification": "Is the blue block visibly between the raised left jaws?"
+      },
+      {
+        "applicability": "",
+        "arm": "left",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "id": "blue_on_pink",
+        "question": "In the final view, is the blue block visibly stacked on top of the pink block?",
+        "recovery": {
+          "high": "让蓝色块叠在粉色块上",
+          "low": "若蓝色块未叠好，用左爪重新抓取，对准粉色块顶面后放下",
+          "verify": "蓝色块稳定地叠在粉色块上"
+        },
+        "requires": "NONE",
+        "stage": "蓝粉叠放结果",
+        "trigger": "END",
+        "verification": ""
+      }
+    ],
+    "history_ids": [
+      "separate_procedure_and_goal"
+    ],
+    "prior_version": "stage-evidence-v1",
+    "runtime_adjustments": [
+      {
+        "rule_id": "pink_lift",
+        "field": "applicability",
+        "generated": "Do the attempt views show the right jaws closing at the pink block and then lifting away from the drawer, whether or not they hold it?",
+        "executed": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      },
+      {
+        "rule_id": "blue_lift",
+        "field": "applicability",
+        "generated": "Do the attempt views show the left jaws closing at the blue block and then lifting away from its starting position, whether or not they hold it?",
+        "executed": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      }
+    ]
+  }
+}

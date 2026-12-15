@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ViFailback 轨迹评测</title>
+  <style>
+    :root { color-scheme: light; font: 15px/1.55 Inter, "Microsoft YaHei", sans-serif; color: #1a2839; background: #eef2f7; }
+    * { box-sizing: border-box; }
+    body { max-width: 1260px; margin: 0 auto; padding: 32px 24px; }
+    header { border-bottom: 1px solid #c9d4e3; margin-bottom: 20px; }
+    h1 { font-size: clamp(25px, 4vw, 36px); margin: 12px 0 5px; letter-spacing: -.02em; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    p { margin: 0 0 12px; }
+    a { color: #19578b; }
+    .muted { color: #4f5e71; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card, section { background: #fff; border: 1px solid #d6deea; border-radius: 10px; padding: 16px; }
+    .card strong { font-size: 24px; display: block; }
+    section { margin-bottom: 16px; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid #e1e7ee; white-space: nowrap; }
+    th { color: #34475f; background: #f4f7fb; }
+    .controls { display: flex; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 16px; align-items: end; }
+    label { display: grid; gap: 4px; }
+    select, button { font: inherit; color: inherit; border: 1px solid #8d9db1; border-radius: 6px; padding: 5px 8px; background: white; }
+    button { cursor: pointer; }
+    button:focus-visible, select:focus-visible { outline: 2px solid #18598b; outline-offset: 2px; }
+    .detail { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+    #playback-alarm { margin: 8px 0; padding: 10px 12px; background: #fff0ec; color: #862e26; border-radius: 6px; font-weight: 600; }
+    video { width: 100%; aspect-ratio: 4 / 3; display: block; background: #192739; border-radius: 6px; }
+    dl { margin: 0; }
+    dt { font-weight: 700; }
+    dd { margin: 0 0 8px; }
+    .shots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .shot { padding: 4px; text-align: left; font-size: 13px; }
+    .shot img { display: block; width: 100%; margin-bottom: 3px; border-radius: 3px; }
+    pre { overflow-x: auto; white-space: pre-wrap; margin: 5px 0 0; font-size: 13px; }
+    @media (max-width: 720px) { body { padding: 16px; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .detail { grid-template-columns: 1fr; } .shots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../../index.html">返回 Demo 首页</a>
+    <h1>ViFailback 轨迹评测</h1>
+    <p class="muted" id="scope"></p>
+    <p class="muted" id="protocol" hidden>8 帧滑动窗口保留近期观测，最多保留 3 个动作事件和首帧参照。夹爪、末端高度或画面变化触发复核，空档定时检查，结束时再复核一次。模型只读取当时已到达的帧。</p>
+  </header>
+  <div class="cards" id="cards" aria-label="总体指标"></div>
+  <section>
+    <h2>分任务结果</h2>
+    <p class="muted">准确率按全部轨迹计算。证据不足或推理失败均计为未命中。失败召回率是模型检出的失败轨迹占官方失败轨迹的比例。</p>
+    <div class="scroll"><table>
+      <thead><tr><th>任务</th><th>准确率</th><th>正常判对</th><th>失败检出</th><th>误报</th><th>失败判正常</th><th>证据不足</th><th>推理失败</th></tr></thead>
+      <tbody id="task-table"></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>轨迹回放</h2>
+    <div class="controls">
+      <label>任务<select id="task"></select></label>
+      <label>结果<select id="filter"><option value="all">全部</option><option value="correct">判断正确</option><option value="wrong">判断错误</option><option value="uncertain">证据不足</option><option value="error">推理失败</option></select></label>
+      <label>轨迹<select id="episode"></select></label>
+    </div>
+    <p class="muted" id="empty" hidden>这个筛选条件下没有轨迹。</p>
+    <div id="episode-detail">
+      <div class="detail">
+        <div>
+          <video id="video" controls playsinline preload="metadata" aria-label="轨迹原始视频"></video>
+          <p id="playback-alarm" role="status" hidden></p>
+          <p class="muted" id="video-error" role="status" hidden></p>
+          <a id="http-replay" hidden>用本机回放地址打开</a>
+        </div>
+        <dl>
+          <dt>任务指令</dt><dd id="instruction"></dd>
+          <dt>官方标注</dt><dd id="label"></dd>
+          <dt>模型结果</dt><dd id="prediction"></dd>
+          <dt id="goal-title" hidden>终点验收</dt><dd id="goal" hidden></dd>
+          <dt id="previous-title" hidden>旧版 4B</dt><dd id="previous" hidden></dd>
+          <dt id="socket-phase-title" hidden>双臂执行线索</dt><dd id="socket-phase" hidden></dd>
+          <dt id="socket-timing-title" hidden>确认窗口</dt><dd id="socket-timing" hidden></dd>
+          <dt id="socket-cut-title" hidden>截止时画面</dt><dd id="socket-cut" hidden></dd>
+          <dt>分段输入帧</dt><dd id="frames"></dd>
+          <dt id="latency-title">推理耗时</dt><dd id="latency"></dd>
+          <div id="stream-detail" hidden>
+            <dt>首次报警</dt><dd id="alarm"></dd>
+            <dt><label>模型复核时刻<select id="review"></select></label></dt>
+            <dd><button type="button" id="seek-review">跳到复核时刻</button></dd>
+            <dt>本次复核</dt><dd id="history"></dd>
+            <dt id="rule-title" hidden>动态检查点</dt><dd id="active-rule" hidden></dd>
+            <dt id="checks-title" hidden>终点检查项</dt><dd id="checks" hidden><ul id="check-list"></ul></dd>
+            <dt>高层恢复建议</dt><dd id="high"></dd>
+            <dt>低层动作建议</dt><dd id="low"></dd>
+            <dt>验证条件</dt><dd id="verify"></dd>
+          </div>
+        </dl>
+      </div>
+      <details id="task-plan" hidden>
+        <summary>查看本任务的生成规则</summary>
+        <p id="plan-source"></p>
+        <ul id="plan-rules"></ul>
+        <details><summary>查看触发和复核计数</summary><pre id="checkpoint-trace"></pre></details>
+      </details>
+      <h3>模型看到的图像</h3>
+      <div id="shots" class="shots"></div>
+      <details><summary>查看对应帧的机器人状态</summary><pre id="telemetry"></pre></details>
+    </div>
+  </section>
+  <p><a href="results.csv">下载逐轨迹结果 CSV</a> · <a href="summary.json">查看指标 JSON</a><span id="comparison-link" hidden> · <a href="comparison.csv">查看新旧版对照</a></span></p>
+  <script id="evaluation-data" type="application/json">/*__BALANCED_DATA__*/</script>
+  <script>
+    const data = JSON.parse(document.getElementById("evaluation-data").textContent);
+    const get = id => document.getElementById(id);
+    const set = (id, value) => { get(id).textContent = value; };
+    const pct = value => value == null ? "—" : (value * 100).toFixed(1) + "%";
+    const showSeconds = value => value == null ? "—" : value.toFixed(2) + " 秒";
+    const statuses = {SUCCESS: "成功", FAILURE: "失败", UNCERTAIN: "证据不足", ERROR: "推理失败"};
+    const official = {success: "正常", failure: "失败"};
+    const {summary, episodes} = data;
+    const score = summary.overall;
+    const generatedPlans = summary.rule_generation?.tasks;
+    const videoDirectory = /^[a-zA-Z0-9_-]+$/.test(summary.video_directory || "")
+      ? summary.video_directory : "vifailback-balanced";
+    if (generatedPlans) {
+      if (["dynamic-checkpoints-v2", "dynamic-checkpoints-v3"].includes(summary.protocol)) {
+        get("prediction").previousElementSibling.textContent = "轨迹判定（按终点）";
+        get("previous-title").textContent = "旧评测结果";
+      }
+      if (summary.rule_generation.locked_terminal) {
+        const note = document.createElement("p");
+        note.className = "muted";
+        note.textContent = "终点问题沿用同一套已测规则。回放经验 "
+          + (summary.rule_generation.review_history ? "启用" : "关闭")
+          + " · 新增提示词先验 " + (summary.rule_generation.planner_priors ? "启用" : "关闭");
+        get("scope").after(note);
+      }
+      document.title = "ViFailback 动态检查点评测";
+      document.querySelector("h1").textContent = "ViFailback 动态检查点评测";
+    }
+    const stream = summary.stream === true;
+    get("protocol").hidden = !stream;
+    if (stream) set("latency-title", "本轨迹累计推理耗时");
+    const split = summary.split_review === true;
+    const socketMonitor = summary.socket_window === true;
+    const plugView = {SEATED: "可见仍插接的线索", SEPARATED: "可见分离线索", UNKNOWN: "插接关系不清楚"};
+    const socketStatus = {
+      PENDING: "观察中，窗口未开始", VERIFYING: "确认窗口进行中",
+      SUCCESS: "确认完成", FAILURE: "失败（仍未拔出）",
+      UNCERTAIN: "窗口到期，证据不足", CUTOFF: "录像截止，仍待确认"
+    };
+    const supportView = {CONTACT_CUE: "右臂在固定端有接近线索", NOT_SEEN: "尝试开始前未见固定端接触", UNKNOWN: "固定状态未证实"};
+    for (const id of ["socket-phase", "socket-phase-title", "socket-timing", "socket-timing-title", "socket-cut", "socket-cut-title"]) {
+      get(id).hidden = !socketMonitor;
+    }
+    if (socketMonitor) get("previous-title").textContent = "原 4B 单帧终点验收";
+    const processStatuses = {CLEAR: "本窗口未见明确失误", UNKNOWN: "过程证据不足", FAULT: "过程报警", ERROR: "推理失败"};
+    const faults = {DROP: "物体掉落", MISSED_GRASP: "抓取落空", WRONG_OBJECT: "操作对象错误",
+      WRONG_ORDER: "步骤顺序错误", FAILED_ACTION: "动作未奏效"};
+    const faultName = fault => fault.label || faults[fault.type];
+    function outcomeLabel(episode) {
+      const audit = episode.socket_window;
+      if (audit?.status === "UNCERTAIN" && audit.decision_origin === "TERMINAL") return "任务已结束，终点证据不足";
+      return socketStatus[audit?.status] || statuses[episode.prediction];
+    }
+    function describe(episode, review) {
+      if (review.kind === "process" && review.fault) return "过程报警 · " + faultName(review.fault);
+      if (review.alarm_withheld) return review.alarm_withheld;
+      const audit = episode.socket_window;
+      if (audit) {
+        if (review.kind === "goal") return outcomeLabel(episode);
+        const sample = audit.trace.find(entry => entry.frame === review.frame);
+        if (sample && socketStatus[sample.window]) return socketStatus[sample.window];
+      }
+      return review.kind === "process" ? processStatuses[review.process_status] : statuses[review.prediction];
+    }
+    for (const id of ["goal-title", "goal", "previous-title", "previous", "comparison-link"]) get(id).hidden = !split;
+    set("scope", (summary.model || "Qwen2.5-VL-3B 量化版") + " · " + summary.tasks.length + " 类任务 · " + score.total + " 条轨迹 · "
+      + (socketMonitor ? "按实际帧推进，录像截止单独记录" : split ? summary.model_calls + " 次推理 · 过程报警和终点验收独立记录"
+        : stream ? summary.model_calls + " 次因果复核 · 逐帧观测，首次失败判断触发报警" : "每条 5 帧，在最后一帧判断整段轨迹"));
+    if (split && !socketMonitor) {
+      const goal = summary.goal_counts;
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = "终点验收 · 达标 " + (goal.SUCCESS || 0) + " · 未达标 " + (goal.FAILURE || 0)
+        + " · 证据不足 " + (goal.UNCERTAIN || 0) + "。过程报警 · 失败轨迹 "
+        + (summary.process_alarm_counts.failure || 0) + " · 正常轨迹 " + (summary.process_alarm_counts.success || 0) + "。";
+      if (summary.reused_process) note.textContent += " 本次复用上一版过程复核。";
+      if (summary.socket_replay_count) note.textContent += " 拔充电器重放确认窗口 " + summary.socket_replay_count + " 条。";
+      get("cards").after(note);
+    }
+    if (socketMonitor) {
+      const note = document.createElement("p");
+      note.className = "muted";
+      const windowStats = summary.window_counts;
+      note.textContent = "确认完成 " + (windowStats.SUCCESS || 0)
+        + " 条 · 确认失败 " + (windowStats.FAILURE || 0)
+        + " 条 · 录像截止 " + (windowStats.CUTOFF || 0)
+        + " 条 · 证据不足 " + (windowStats.UNCERTAIN || 0) + " 条。"
+        + " 截断复测 " + ((summary.prefix_counts?.CUTOFF || 0) + (summary.reaction_prefix_counts?.CUTOFF || 0))
+        + " 条保留为待确认。";
+      const undecided = get("filter").querySelector('option[value="uncertain"]');
+      if (undecided) undecided.textContent = "录像截止或证据不足";
+      get("cards").after(note);
+    }
+    const cards = [
+      ["准确率", pct(score.accuracy), score.correct + " / " + score.total + " 条"],
+      ["失败召回率", pct(score.recall), score.tp + " / " + (score.tp + score.missed_failures) + " 条 · F1 " + pct(score.f1)],
+      ["明确判断率", pct(score.coverage), socketMonitor
+        ? "录像截止 " + (summary.window_counts.CUTOFF || 0) + " · 证据不足 " + (summary.window_counts.UNCERTAIN || 0)
+        : "证据不足 " + score.uncertain + " · 推理失败 " + score.errors],
+      socketMonitor ? ["确认窗口", showSeconds(summary.window_seconds), "从观察到的动作结束或首次分离开始"]
+        : stream ? ["单次复核中位数", showSeconds(summary.median_review_seconds), split ? "含疑似事件的证据核查" : "每条最多 4 次复核"]
+        : ["单次推理中位数", showSeconds(score.median_seconds), "P95 " + showSeconds(score.p95_seconds)],
+    ];
+    if (stream && summary.baseline) {
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = (summary.baseline_label || "固定五帧基线") + " · 准确率 " + pct(summary.baseline.accuracy)
+        + " · 失败召回率 " + pct(summary.baseline.recall) + (split ? "。" : "。流式评测同时改变了选帧、复核频率和提示词。");
+      get("cards").after(note);
+    }
+    if (stream && summary.early_true_alarms != null) {
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = "轨迹结束前首次报警 · 检出 " + summary.early_true_alarms + " 条失败轨迹 · 误报 "
+        + summary.early_false_alarms + " 条正常轨迹。";
+      get("cards").after(note);
+    }
+    for (const [label, value, description] of cards) {
+      const card = document.createElement("div");
+      card.className = "card";
+      const primary = document.createElement("strong");
+      primary.textContent = value;
+      card.append(label, primary, description);
+      get("cards").append(card);
+    }
+    get("task").add(new Option("全部任务", "all"));
+    for (const task of summary.tasks) {
+      get("task").add(new Option(task.name, task.id));
+      const row = get("task-table").insertRow();
+      for (const value of [task.name, pct(task.accuracy), task.tn, task.tp, task.fp, task.fn_decided, task.uncertain, task.errors]) {
+        row.insertCell().textContent = value;
+      }
+    }
+    function category(episode) {
+      if (episode.prediction === "UNCERTAIN") return "uncertain";
+      if (episode.prediction === "ERROR") return "error";
+      return episode.prediction.toLowerCase() === episode.label ? "correct" : "wrong";
+    }
+    const byId = new Map(episodes.map(episode => [String(episode.episode_index), episode]));
+    let selected = null;
+    const localReport = window.location.protocol === "file:"
+      ? /\/output\/(vifailback-[a-z0-9-]+)\/index\.html$/i.exec(window.location.pathname)
+      : null;
+    get("video").addEventListener("error", () => {
+      const notice = get("video-error");
+      notice.hidden = false;
+      notice.textContent = localReport
+        ? "当前浏览器未能加载本地视频。可以使用下方的回放地址。"
+        : "视频加载失败。请刷新页面，或切换到另一条轨迹后重试。";
+    });
+    const player = get("video");
+    const notice = get("playback-alarm");
+    let playbackChecks = [];
+    let frameCallback = null;
+
+    function updatePlaybackNotice(time) {
+      let current = null;
+      for (const review of playbackChecks) {
+        if (review.frame / summary.fps > time + 0.00001) break;
+        current = review;
+      }
+      const detail = current?.suggestion?.low;
+      const label = current?.fault ? faultName(current.fault) : "终点验收失败";
+      const message = current ? "第 " + current.frame + " 帧 · " + label
+        + (detail ? "。恢复建议 · " + detail : "") : "";
+      if (notice.textContent !== message) notice.textContent = message;
+      notice.hidden = !current;
+    }
+
+    function scheduleVideoFrame() {
+      if (frameCallback !== null || player.paused || !player.requestVideoFrameCallback) return;
+      frameCallback = player.requestVideoFrameCallback((_, metadata) => {
+        frameCallback = null;
+        if (!player.seeking) updatePlaybackNotice(metadata.mediaTime);
+        scheduleVideoFrame();
+      });
+    }
+
+    function stopVideoFrames() {
+      if (frameCallback !== null) player.cancelVideoFrameCallback(frameCallback);
+      frameCallback = null;
+    }
+
+    player.addEventListener("play", scheduleVideoFrame);
+    player.addEventListener("seeking", stopVideoFrames);
+    player.addEventListener("seeked", () => {
+      updatePlaybackNotice(player.currentTime);
+      scheduleVideoFrame();
+    });
+    player.addEventListener("emptied", () => { stopVideoFrames(); updatePlaybackNotice(0); });
+    player.addEventListener("ended", () => { stopVideoFrames(); updatePlaybackNotice(player.currentTime); });
+    player.addEventListener("timeupdate", () => {
+      if (!player.seeking && (player.paused || !player.requestVideoFrameCallback)) {
+        updatePlaybackNotice(player.currentTime);
+      }
+    });
+
+    function showEpisode() {
+      const episode = byId.get(get("episode").value);
+      const video = get("video");
+      get("empty").hidden = Boolean(episode);
+      get("episode-detail").hidden = !episode;
+      if (!episode) {
+        selected = null;
+        playbackChecks = [];
+        stopVideoFrames();
+        updatePlaybackNotice(0);
+        video.pause();
+        return;
+      }
+      if (selected !== episode.episode_index) {
+        const reviews = episode.reviews || [];
+        const faults = reviews.filter(review => review.kind === "process" && review.fault);
+        const final = reviews.at(-1);
+        playbackChecks = faults.length ? faults
+          : final?.kind === "goal" && final.prediction === "FAILURE" ? [final] : [];
+        stopVideoFrames();
+        updatePlaybackNotice(0);
+        get("video-error").hidden = true;
+        video.src = "../../data/" + videoDirectory + "/" + episode.video;
+        selected = episode.episode_index;
+      }
+      const replayLink = get("http-replay");
+      replayLink.hidden = !localReport;
+      if (localReport) replayLink.href = "http://127.0.0.1:8787/output/" + localReport[1]
+        + "/index.html?episode=" + encodeURIComponent(episode.episode_index);
+      set("instruction", episode.instruction);
+      set("label", official[episode.label] + (episode.failure_type ? " · " + episode.failure_type : ""));
+      set("prediction", outcomeLabel(episode) + (episode.error ? " · " + episode.error : ""));
+      if (split) {
+        set("goal", ({SUCCESS: "达标", FAILURE: "未达标"})[episode.goal_prediction] || statuses[episode.goal_prediction]);
+        set("previous", statuses[episode.previous_prediction] || "—");
+      }
+      const usesSocket = Boolean(episode.socket_window);
+      for (const id of ["socket-phase", "socket-phase-title", "socket-timing", "socket-timing-title", "socket-cut", "socket-cut-title"]) {
+        get(id).hidden = !usesSocket;
+      }
+      if (usesSocket) {
+        const audit = episode.socket_window;
+        const left = audit.first_left == null ? "未看到明确左臂进入拔取区" : "左臂首次进入拔取区在第 " + audit.first_left + " 帧";
+        const right = audit.attempts ? supportView[audit.right_at_attempt] : audit.right_contact_cue_seen ? "右臂出现固定端接近线索" : "右臂固定未证实";
+        set("socket-phase", left + " · " + right + " · 观察到尝试 " + audit.attempts + " 次");
+        const windowText = audit.end == null ? "未观察到拔取尝试结束，确认窗未开始"
+          : "第 " + audit.end + " → " + audit.deadline + " 帧 · " + audit.source;
+        const decisionText = audit.decided_at == null ? "" : " · 第 " + audit.decided_at + " 帧"
+          + (audit.decision_origin === "TERMINAL" ? "按任务终点验收" : "按确认窗口给出结论");
+        set("socket-timing", windowText + decisionText);
+        set("socket-cut-title", audit.full_episode ? "完整轨迹终点" : "截止时画面");
+        const history = audit.last_relation === "UNKNOWN" && audit.last_seated_frame != null
+          ? " · 最近一次插接线索在第 " + audit.last_seated_frame + " 帧" : "";
+        set("socket-cut", "第 " + (episode.frames - 1) + " 帧 · " + plugView[audit.last_relation]
+          + " · " + outcomeLabel(episode) + history);
+        set("goal", outcomeLabel(episode));
+      }
+      set("latency", usesSocket ? "逐帧回放" : showSeconds(episode.seconds));
+      get("stream-detail").hidden = !stream;
+      if (stream) {
+        const alarm = episode.first_alarm_frame;
+        const fault = episode.first_fault;
+        set("alarm", alarm == null ? "无过程报警" : "第 " + alarm + " 帧 · " + (alarm / summary.fps).toFixed(2) + " 秒"
+          + (fault ? " · " + faultName(fault) + " · 证据帧 " + fault.before + " → " + fault.after : ""));
+        get("review").replaceChildren();
+        for (const [index, review] of episode.reviews.entries()) {
+          get("review").add(new Option("第 " + review.frame + " 帧 · " + review.trigger + " · " + describe(episode, review), index));
+        }
+        let featured = episode.reviews.findIndex(review => review.frame === alarm && review.kind === "process" && review.fault);
+        if (featured < 0 && usesSocket) {
+          featured = episode.reviews.findIndex(review => review.frame === episode.socket_window.decided_at
+            && review.kind === (episode.socket_window.decision_origin === "TERMINAL" ? "goal" : "process"));
+        }
+        get("review").value = featured < 0 ? episode.reviews.length - 1 : featured;
+      }
+      showReview();
+    }
+    function showReview() {
+      const episode = byId.get(get("episode").value);
+      if (!episode) return;
+      const video = get("video");
+      const review = stream ? episode.reviews[Number(get("review").value)] : null;
+      const shots = review ? review.shots : episode.shots;
+      const checks = review?.checks || [];
+      const plan = generatedPlans?.[episode.task];
+      get("task-plan").hidden = !plan;
+      if (plan) {
+        set("plan-source", "规划模型 " + plan.model + " · 历史经验 "
+          + (plan.experience_ids.join("、") || "无")
+          + (plan.history_ids?.length ? " · 回放经验 " + plan.history_ids.join("、") : "")
+          + (plan.prior_version ? " · 先验 " + plan.prior_version : ""));
+        const items = plan.rules.map(rule => {
+          const item = document.createElement("li");
+          item.textContent = (rule.stage ? rule.stage + " · " : "") + rule.id + " · " + rule.arm + " / " + rule.trigger + " · 等待 "
+            + rule.delay_ms + " ms · " + rule.evidence + " · " + rule.question;
+          return item;
+        });
+        get("plan-rules").replaceChildren(...items);
+        set("checkpoint-trace", JSON.stringify(episode.checkpoint_trace, null, 2));
+      }
+      for (const id of ["rule-title", "active-rule"]) get(id).hidden = !review?.rule_id;
+      if (review?.rule_id) {
+        set("active-rule", (review.stage ? review.stage + " · " : "") + review.rule_id
+          + (review.attempt ? " · 第 " + review.attempt + " 次拔取" : "")
+          + " · 事件帧 " + review.event_frame + " · "
+          + review.question + " · 答案 " + review.answer
+          + (review.applicability ? " · 尝试证据 " + review.applicability.prediction : "")
+          + (review.verification ? " · 二次复核 " + review.verification.prediction : ""));
+      }
+      for (const id of ["checks", "checks-title"]) get(id).hidden = !checks.length;
+      get("check-list").replaceChildren();
+      for (const check of checks) {
+        const item = document.createElement("li");
+        item.textContent = check.label + " · "
+          + (({SUCCESS: "达标", FAILURE: "未达标"})[check.prediction] || statuses[check.prediction])
+          + " · 证据帧 " + check.frames.join("、");
+        item.title = check.criterion;
+        if (check.rule_id) item.append(" · " + check.criterion);
+        get("check-list").append(item);
+      }
+      set("frames", shots.map(shot => shot.frame).join("、") + " / 共 " + episode.frames + " 帧");
+      if (review) {
+        const facts = review.evidence.map(item => "第 " + item.step + " 帧 " + item.evidence).join(" ｜ ");
+        const fault = review.fault;
+        const detail = review.kind === "goal"
+          ? review.criterion + (episode.socket_window ? "" : " · 模型原始答案 " + review.goal_answer)
+          : fault ? faultName(fault) + " · 证据帧 " + fault.before + " → " + fault.after
+          : review.candidate_fault ? faults[review.candidate_fault.type] + "候选 · 证据复核 " + review.verification.prediction
+          : review.rejected_evidence ? "报警证据帧无效" : facts || "暂无动作事件";
+        set("history", describe(episode, review) + (episode.socket_window
+          ? " · " + detail
+          : " · " + showSeconds(review.seconds) + " · 窗口自第 " + review.window_start + " 帧起 · " + detail));
+        for (const field of ["high", "low", "verify"]) set(field, review.suggestion?.[field] || "—");
+      }
+      get("shots").replaceChildren();
+      const telemetry = [];
+      for (const shot of shots) {
+        const button = document.createElement("button");
+        button.className = "shot";
+        button.type = "button";
+        const image = document.createElement("img");
+        image.src = shot.image;
+        image.alt = "第 " + shot.frame + " 帧";
+        button.append(image, "第 " + shot.frame + " 帧");
+        button.addEventListener("click", () => {
+          video.pause();
+          video.currentTime = shot.frame / summary.fps;
+        });
+        get("shots").append(button);
+        telemetry.push("第 " + shot.frame + " 帧 | 左爪反馈 " + shot.left_opening + "，指令 " + shot.left_opening_command
+          + " | 右爪反馈 " + shot.right_opening + "，指令 " + shot.right_opening_command
+          + " | 末端高度指令 左 " + shot.left_z_command + "，右 " + shot.right_z_command);
+      }
+      set("telemetry", telemetry.join("\n"));
+    }
+    function updateEpisodes() {
+      const previous = get("episode").value;
+      const task = get("task").value;
+      const filter = get("filter").value;
+      const visible = episodes.filter(episode => (task === "all" || episode.task === task)
+        && (filter === "all" || category(episode) === filter));
+      get("episode").replaceChildren();
+      for (const episode of visible) {
+        get("episode").add(new Option(episode.task_name + " · " + episode.episode_index
+          + " · " + official[episode.label] + " → " + outcomeLabel(episode), episode.episode_index));
+      }
+      if (visible.some(episode => String(episode.episode_index) === previous)) get("episode").value = previous;
+      get("episode").disabled = visible.length === 0;
+      showEpisode();
+    }
+    get("task").addEventListener("change", updateEpisodes);
+    get("filter").addEventListener("change", updateEpisodes);
+    get("episode").addEventListener("change", showEpisode);
+    get("review").addEventListener("change", showReview);
+    get("seek-review").addEventListener("click", () => {
+      const episode = byId.get(get("episode").value);
+      const review = episode?.reviews?.[Number(get("review").value)];
+      if (!review) return;
+      const video = get("video");
+      video.pause();
+      video.currentTime = review.frame / summary.fps;
+    });
+    const requestedEpisode = new URLSearchParams(window.location.search).get("episode");
+    updateEpisodes();
+    if (byId.has(requestedEpisode)) {
+      get("episode").value = requestedEpisode;
+      showEpisode();
+    }
+  </script>
+</body>
+</html>

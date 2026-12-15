@@ -1,0 +1,40 @@
+{
+  "scope": "cross-task",
+  "tasks": {
+    "open_lid_put_spoon_ep2": [
+      {
+        "id": "separate_procedure_and_goal",
+        "observation": "The development audit found differences between terminal predictions and trajectory outcome labels.",
+        "guidance": "Use one directly visible physical relation per final question. Keep arm support, grip technique, and intermediate order as separate process questions. Unknown visual evidence alone cannot establish failure."
+      }
+    ],
+    "pick_cube_transfer_place_basket_ep1": [
+      {
+        "id": "separate_procedure_and_goal",
+        "observation": "The development audit found differences between terminal predictions and trajectory outcome labels.",
+        "guidance": "Use one directly visible physical relation per final question. Keep arm support, grip technique, and intermediate order as separate process questions. Unknown visual evidence alone cannot establish failure."
+      }
+    ],
+    "pick_marker_transfer_place_plate_ep1": [
+      {
+        "id": "separate_procedure_and_goal",
+        "observation": "The development audit found differences between terminal predictions and trajectory outcome labels.",
+        "guidance": "Use one directly visible physical relation per final question. Keep arm support, grip technique, and intermediate order as separate process questions. Unknown visual evidence alone cannot establish failure."
+      }
+    ],
+    "pick_pepsi_transfer_place_plate_ep1": [
+      {
+        "id": "separate_procedure_and_goal",
+        "observation": "The development audit found differences between terminal predictions and trajectory outcome labels.",
+        "guidance": "Use one directly visible physical relation per final question. Keep arm support, grip technique, and intermediate order as separate process questions. Unknown visual evidence alone cannot establish failure."
+      }
+    ],
+    "pick_plate_from_drawer_put_pink_cube_ep1": [
+      {
+        "id": "separate_procedure_and_goal",
+        "observation": "The development audit found differences between terminal predictions and trajectory outcome labels.",
+        "guidance": "Use one directly visible physical relation per final question. Keep arm support, grip technique, and intermediate order as separate process questions. Unknown visual evidence alone cannot establish failure."
+      }
+    ]
+  }
+}

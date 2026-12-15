@@ -1,0 +1,580 @@
+{
+  "pick_marker_transfer_place_plate_ep1": {
+    "cache_key": "fbdd5c1602eecc001903c33471e53ad11ddf5bbfe4a72a03c39ecd5258c9b601",
+    "plan_id": "9bbfdb2bcc079c0544eb6fb179a084df0db83a8469dae65c359459c1bb296f0f",
+    "model": "gpt-6.2-sol",
+    "api": "responses",
+    "instruction": "Use the left arm to grasp the marker, transfer it to the right arm and then use the right arm to put it in the green plate.",
+    "experience_ids": [
+      "identity_before_relation",
+      "close_then_lift",
+      "order_needs_two_actions"
+    ],
+    "generation_attempts": 1,
+    "raw": "{\n  \"rules\": [\n    {\n      \"applicability\": \"Did the left jaws visibly close at the marker and then lift away from the grasp site, whether or not they picked it up?\",\n      \"arm\": \"left\",\n      \"delay_ms\": 320,\n      \"evidence\": \"ATTEMPT\",\n      \"fault\": \"MISSED_GRASP\",\n      \"id\": \"left_grasp\",\n      \"question\": \"Did the marker rise with the left jaws after they closed?\",\n      \"recovery\": {\n        \"high\": \"重新用左爪抓取记号笔\",\n        \"low\": \"对准笔杆，闭爪后小幅抬起\",\n        \"verify\": \"确认记号笔随左爪离开原位\"\n      },\n      \"requires\": \"LIFT\",\n      \"stage\": \"左臂抓取\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"verification\": \"After the lift, is the marker barrel visibly held between the left jaws? An empty lift with the marker still at its pre-close position confirms a miss; an obscured marker does not.\"\n    },\n    {\n      \"applicability\": \"Did the left jaws visibly present the marker at the right jaws and then open to attempt the handoff?\",\n      \"arm\": \"left\",\n      \"delay_ms\": 500,\n      \"evidence\": \"RELEASE\",\n      \"fault\": \"FAILED_ACTION\",\n      \"id\": \"handoff\",\n      \"question\": \"After the left jaws opened at the handoff, was the marker held between the right jaws?\",\n      \"recovery\": {\n        \"high\": \"重新完成左右爪交接\",\n        \"low\": \"若记号笔已脱手，先用左爪重新夹取；让右爪夹住露出的笔杆后再松开左爪\",\n        \"verify\": \"确认左爪撤开后记号笔仍由右爪夹持\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"双臂交接\",\n      \"trigger\": \"GRIPPER_OPEN\",\n      \"verification\": \"As the left jaws cleared the marker, did the marker stay fixed relative to the right jaws?\"\n    },\n    {\n      \"applicability\": \"Did the right jaws visibly carry the marker to the green plate area and open there to attempt placement?\",\n      \"arm\": \"right\",\n      \"delay_ms\": 650,\n      \"evidence\": \"RELEASE\",\n      \"fault\": \"FAILED_ACTION\",\n      \"id\": \"right_place\",\n      \"question\": \"After the right jaws opened, did the released marker settle inside the green plate?\",\n      \"recovery\": {\n        \"high\": \"用右爪将记号笔放回绿盘内\",\n        \"low\": \"重新夹住笔杆，移到绿盘内侧再张爪\",\n        \"verify\": \"确认右爪移开后记号笔留在绿盘内\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"右臂放置\",\n      \"trigger\": \"GRIPPER_OPEN\",\n      \"verification\": \"As the right jaws withdrew, did the marker stay stationary relative to the green plate rather than follow the jaws?\"\n    },\n    {\n      \"applicability\": \"\",\n      \"arm\": \"right\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"id\": \"marker_in_plate\",\n      \"question\": \"Is the marker, identifiable by its pen-shaped barrel, resting inside the green plate?\",\n      \"recovery\": {\n        \"high\": \"将记号笔放入绿盘\",\n        \"low\": \"确认目标是记号笔，再用右爪将它移入绿盘并松开\",\n        \"verify\": \"确认记号笔留在绿盘内\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"最终位置\",\n      \"trigger\": \"END\",\n      \"verification\": \"\"\n    }\n  ]\n}",
+    "rules": [
+      {
+        "applicability": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "arm": "left",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "id": "left_grasp",
+        "question": "Did the marker rise with the left jaws after they closed?",
+        "recovery": {
+          "high": "重新用左爪抓取记号笔",
+          "low": "对准笔杆，闭爪后小幅抬起",
+          "verify": "确认记号笔随左爪离开原位"
+        },
+        "requires": "LIFT",
+        "stage": "左臂抓取",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "verification": "After the lift, is the marker barrel visibly held between the left jaws? An empty lift with the marker still at its pre-close position confirms a miss; an obscured marker does not."
+      },
+      {
+        "applicability": "Did the left jaws visibly present the marker at the right jaws and then open to attempt the handoff?",
+        "arm": "left",
+        "delay_ms": 500,
+        "evidence": "RELEASE",
+        "fault": "FAILED_ACTION",
+        "id": "handoff",
+        "question": "After the left jaws opened at the handoff, was the marker held between the right jaws?",
+        "recovery": {
+          "high": "重新完成左右爪交接",
+          "low": "若记号笔已脱手，先用左爪重新夹取；让右爪夹住露出的笔杆后再松开左爪",
+          "verify": "确认左爪撤开后记号笔仍由右爪夹持"
+        },
+        "requires": "NONE",
+        "stage": "双臂交接",
+        "trigger": "GRIPPER_OPEN",
+        "verification": "As the left jaws cleared the marker, did the marker stay fixed relative to the right jaws?"
+      },
+      {
+        "applicability": "Did the right jaws visibly carry the marker to the green plate area and open there to attempt placement?",
+        "arm": "right",
+        "delay_ms": 650,
+        "evidence": "RELEASE",
+        "fault": "FAILED_ACTION",
+        "id": "right_place",
+        "question": "After the right jaws opened, did the released marker settle inside the green plate?",
+        "recovery": {
+          "high": "用右爪将记号笔放回绿盘内",
+          "low": "重新夹住笔杆，移到绿盘内侧再张爪",
+          "verify": "确认右爪移开后记号笔留在绿盘内"
+        },
+        "requires": "NONE",
+        "stage": "右臂放置",
+        "trigger": "GRIPPER_OPEN",
+        "verification": "As the right jaws withdrew, did the marker stay stationary relative to the green plate rather than follow the jaws?"
+      },
+      {
+        "applicability": "",
+        "arm": "right",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "id": "marker_in_plate",
+        "question": "Is the marker, identifiable by its pen-shaped barrel, resting inside the green plate?",
+        "recovery": {
+          "high": "将记号笔放入绿盘",
+          "low": "确认目标是记号笔，再用右爪将它移入绿盘并松开",
+          "verify": "确认记号笔留在绿盘内"
+        },
+        "requires": "NONE",
+        "stage": "最终位置",
+        "trigger": "END",
+        "verification": ""
+      }
+    ],
+    "history_ids": [
+      "separate_procedure_and_goal"
+    ],
+    "prior_version": "stage-evidence-v1",
+    "runtime_adjustments": [
+      {
+        "rule_id": "left_grasp",
+        "field": "applicability",
+        "generated": "Did the left jaws visibly close at the marker and then lift away from the grasp site, whether or not they picked it up?",
+        "executed": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      }
+    ]
+  },
+  "open_lid_put_spoon_ep2": {
+    "cache_key": "9a063b746462f2642124cc71d10be876c66e93eef7e714a12bb4dbd0631bee7c",
+    "plan_id": "7687c2d2dbc723f5f0fdf7c6f1260329e545b444095524c446e7276843e45e95",
+    "model": "gpt-6.2-sol",
+    "api": "responses",
+    "instruction": "Use the right arm to open rice cooker lid. Then use the left arm to pick up the white spoon and put it into the rice cooker.",
+    "experience_ids": [
+      "close_then_lift",
+      "covered_destination",
+      "order_needs_two_actions"
+    ],
+    "generation_attempts": 1,
+    "raw": "{\n  \"rules\": [\n    {\n      \"applicability\": \"Is a right-arm attempt to open the rice cooker lid visible, and has that attempt come to a stop?\",\n      \"arm\": \"right\",\n      \"delay_ms\": 450,\n      \"evidence\": \"MOVEMENT\",\n      \"fault\": \"FAILED_ACTION\",\n      \"id\": \"open_lid\",\n      \"question\": \"At the end of the right-arm attempt, is the rice cooker lid swung clear of the cooker opening?\",\n      \"recovery\": {\n        \"high\": \"用右臂重新打开锅盖\",\n        \"low\": \"检查右爪与锅盖的位置，重新对准后掀开\",\n        \"verify\": \"锅盖移离锅口，锅腔清楚可见\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"右臂开盖\",\n      \"trigger\": \"MOTION_SETTLED\",\n      \"verification\": \"Compared with the pre-attempt view, is the rice cooker cavity now exposed where the lid previously covered it?\"\n    },\n    {\n      \"applicability\": \"Has the left arm visibly begun its approach to pick up the white spoon?\",\n      \"arm\": \"left\",\n      \"delay_ms\": 300,\n      \"evidence\": \"TIMELINE\",\n      \"fault\": \"WRONG_ORDER\",\n      \"id\": \"open_before_pickup\",\n      \"question\": \"Do the visible action anchors show the rice cooker lid opening before the left arm began its approach to the white spoon?\",\n      \"recovery\": {\n        \"high\": \"恢复先开盖后取勺的顺序\",\n        \"low\": \"暂停取勺，确认右臂先打开锅盖，再让左臂接近白勺\",\n        \"verify\": \"左臂开始接近白勺前，锅腔已露出\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"取勺顺序\",\n      \"trigger\": \"MOTION_STARTED\",\n      \"verification\": \"In the last visible view before the left arm began approaching the white spoon, was the rice cooker cavity already exposed?\"\n    },\n    {\n      \"applicability\": \"Did the left jaws visibly close in an attempt to grasp the white spoon and then withdraw upward, even if the jaws were empty?\",\n      \"arm\": \"left\",\n      \"delay_ms\": 320,\n      \"evidence\": \"ATTEMPT\",\n      \"fault\": \"MISSED_GRASP\",\n      \"id\": \"lift_spoon\",\n      \"question\": \"Did the white spoon rise with the left jaws from its visible position just before they closed?\",\n      \"recovery\": {\n        \"high\": \"重新抓取白勺\",\n        \"low\": \"确认白勺仍在原处后，对准勺柄再闭爪抬起\",\n        \"verify\": \"白勺离开原位并随左爪抬起\"\n      },\n      \"requires\": \"LIFT\",\n      \"stage\": \"左臂取勺\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"verification\": \"In the raised view, is part of the white spoon visibly held between the left jaws?\"\n    },\n    {\n      \"applicability\": \"\",\n      \"arm\": \"left\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"id\": \"spoon_inside\",\n      \"question\": \"Is the white spoon visibly resting inside the rice cooker cavity?\",\n      \"recovery\": {\n        \"high\": \"\",\n        \"low\": \"\",\n        \"verify\": \"\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"白勺入锅\",\n      \"trigger\": \"END\",\n      \"verification\": \"\"\n    },\n    {\n      \"applicability\": \"\",\n      \"arm\": \"right\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"id\": \"lid_open\",\n      \"question\": \"Is the rice cooker lid visibly swung clear of the cooker opening?\",\n      \"recovery\": {\n        \"high\": \"\",\n        \"low\": \"\",\n        \"verify\": \"\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"锅盖开启\",\n      \"trigger\": \"END\",\n      \"verification\": \"\"\n    }\n  ]\n}",
+    "rules": [
+      {
+        "applicability": "Is a right-arm attempt to open the rice cooker lid visible, and has that attempt come to a stop?",
+        "arm": "right",
+        "delay_ms": 450,
+        "evidence": "MOVEMENT",
+        "fault": "FAILED_ACTION",
+        "id": "open_lid",
+        "question": "At the end of the right-arm attempt, is the rice cooker lid swung clear of the cooker opening?",
+        "recovery": {
+          "high": "用右臂重新打开锅盖",
+          "low": "检查右爪与锅盖的位置，重新对准后掀开",
+          "verify": "锅盖移离锅口，锅腔清楚可见"
+        },
+        "requires": "NONE",
+        "stage": "右臂开盖",
+        "trigger": "MOTION_SETTLED",
+        "verification": "Compared with the pre-attempt view, is the rice cooker cavity now exposed where the lid previously covered it?"
+      },
+      {
+        "applicability": "Has the left arm visibly begun its approach to pick up the white spoon?",
+        "arm": "left",
+        "delay_ms": 0,
+        "evidence": "PRE_BOUNDARY",
+        "fault": "WRONG_ORDER",
+        "id": "open_before_pickup",
+        "question": "Do the visible action anchors show the rice cooker lid opening before the left arm began its approach to the white spoon?",
+        "recovery": {
+          "high": "恢复先开盖后取勺的顺序",
+          "low": "暂停取勺，确认右臂先打开锅盖，再让左臂接近白勺",
+          "verify": "左臂开始接近白勺前，锅腔已露出"
+        },
+        "requires": "NONE",
+        "stage": "取勺顺序",
+        "trigger": "MOTION_STARTED",
+        "verification": "In the last visible view before the left arm began approaching the white spoon, was the rice cooker cavity already exposed?"
+      },
+      {
+        "applicability": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "arm": "left",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "id": "lift_spoon",
+        "question": "Did the white spoon rise with the left jaws from its visible position just before they closed?",
+        "recovery": {
+          "high": "重新抓取白勺",
+          "low": "确认白勺仍在原处后，对准勺柄再闭爪抬起",
+          "verify": "白勺离开原位并随左爪抬起"
+        },
+        "requires": "LIFT",
+        "stage": "左臂取勺",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "verification": "In the raised view, is part of the white spoon visibly held between the left jaws?"
+      },
+      {
+        "applicability": "",
+        "arm": "left",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "id": "spoon_inside",
+        "question": "Is the white spoon visibly resting inside the rice cooker cavity?",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        },
+        "requires": "NONE",
+        "stage": "白勺入锅",
+        "trigger": "END",
+        "verification": ""
+      },
+      {
+        "applicability": "",
+        "arm": "right",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "id": "lid_open",
+        "question": "Is the rice cooker lid visibly swung clear of the cooker opening?",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        },
+        "requires": "NONE",
+        "stage": "锅盖开启",
+        "trigger": "END",
+        "verification": ""
+      }
+    ],
+    "history_ids": [
+      "separate_procedure_and_goal"
+    ],
+    "prior_version": "stage-evidence-v1",
+    "runtime_adjustments": [
+      {
+        "rule_id": "open_before_pickup",
+        "field": "delay_ms",
+        "generated": 300,
+        "executed": 0
+      },
+      {
+        "rule_id": "open_before_pickup",
+        "field": "evidence",
+        "generated": "TIMELINE",
+        "executed": "PRE_BOUNDARY"
+      },
+      {
+        "rule_id": "lift_spoon",
+        "field": "applicability",
+        "generated": "Did the left jaws visibly close in an attempt to grasp the white spoon and then withdraw upward, even if the jaws were empty?",
+        "executed": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      }
+    ]
+  },
+  "pick_plate_from_drawer_put_pink_cube_ep1": {
+    "cache_key": "8dc5c066c8d83dab089eb36fa07871f5c7926d8a989fe91b34a991df007ac87d",
+    "plan_id": "9e548ab298e8a6429fbac48679317780d04f750a277fbd185fc6c0b44be3e77c",
+    "model": "gpt-6.2-sol",
+    "api": "responses",
+    "instruction": "Use the right arm to place the pink block on the drawer onto the table, and use the left arm to place the blue block onto the pink block.",
+    "experience_ids": [
+      "close_then_lift",
+      "covered_destination",
+      "identity_before_relation"
+    ],
+    "generation_attempts": 1,
+    "raw": "{\n  \"rules\": [\n    {\n      \"applicability\": \"Can you see the pink block on the drawer just before the right jaws close at it, and the jaws after they rise away, even if they are empty?\",\n      \"arm\": \"right\",\n      \"delay_ms\": 320,\n      \"evidence\": \"ATTEMPT\",\n      \"fault\": \"MISSED_GRASP\",\n      \"id\": \"pink_grasp\",\n      \"question\": \"Did the pink block rise off the drawer with the right jaws?\",\n      \"recovery\": {\n        \"high\": \"重新抓取抽屉上的粉色块\",\n        \"low\": \"确认粉色块仍在抽屉上后，对准块的两侧，夹合后缓慢抬起。\",\n        \"verify\": \"确认粉色块随右夹爪离开抽屉。\"\n      },\n      \"requires\": \"LIFT\",\n      \"stage\": \"右臂抓取粉色块\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"verification\": \"After the lift, is the pink block visibly held between the raised right jaws?\"\n    },\n    {\n      \"applicability\": \"Can you see the right jaws holding the pink block before opening and withdrawing after the release attempt?\",\n      \"arm\": \"right\",\n      \"delay_ms\": 450,\n      \"evidence\": \"RELEASE\",\n      \"fault\": \"FAILED_ACTION\",\n      \"id\": \"pink_release\",\n      \"question\": \"After the right jaws withdraw, is the pink block resting on the tabletop?\",\n      \"recovery\": {\n        \"high\": \"将粉色块放稳在桌面上\",\n        \"low\": \"确认粉色块的位置后重新夹取，移到空桌面上方，降低后松开。\",\n        \"verify\": \"确认右夹爪退开后，粉色块留在桌面上。\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"右臂放置粉色块\",\n      \"trigger\": \"GRIPPER_OPEN\",\n      \"verification\": \"Is the pink block stationary on the tabletop as the open right jaws move clear?\"\n    },\n    {\n      \"applicability\": \"Can you see the blue block just before the left jaws close at it, and the jaws after they rise away, even if they are empty?\",\n      \"arm\": \"left\",\n      \"delay_ms\": 320,\n      \"evidence\": \"ATTEMPT\",\n      \"fault\": \"MISSED_GRASP\",\n      \"id\": \"blue_grasp\",\n      \"question\": \"Did the blue block rise from its starting surface with the left jaws?\",\n      \"recovery\": {\n        \"high\": \"重新抓取蓝色块\",\n        \"low\": \"确认蓝色块的位置后，对准块的两侧，夹合后缓慢抬起。\",\n        \"verify\": \"确认蓝色块随左夹爪离开原来的支撑面。\"\n      },\n      \"requires\": \"LIFT\",\n      \"stage\": \"左臂抓取蓝色块\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"verification\": \"After the lift, is the blue block visibly held between the raised left jaws?\"\n    },\n    {\n      \"applicability\": \"\",\n      \"arm\": \"right\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"id\": \"pink_on_table\",\n      \"question\": \"Is the pink block resting directly on the tabletop?\",\n      \"recovery\": {\n        \"high\": \"\",\n        \"low\": \"\",\n        \"verify\": \"\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"粉色块最终位置\",\n      \"trigger\": \"END\",\n      \"verification\": \"\"\n    },\n    {\n      \"applicability\": \"\",\n      \"arm\": \"left\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"id\": \"blue_on_pink\",\n      \"question\": \"Is the blue block resting on top of the pink block?\",\n      \"recovery\": {\n        \"high\": \"\",\n        \"low\": \"\",\n        \"verify\": \"\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"蓝色块最终位置\",\n      \"trigger\": \"END\",\n      \"verification\": \"\"\n    }\n  ]\n}",
+    "rules": [
+      {
+        "applicability": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "arm": "right",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "id": "pink_grasp",
+        "question": "Did the pink block rise off the drawer with the right jaws?",
+        "recovery": {
+          "high": "重新抓取抽屉上的粉色块",
+          "low": "确认粉色块仍在抽屉上后，对准块的两侧，夹合后缓慢抬起。",
+          "verify": "确认粉色块随右夹爪离开抽屉。"
+        },
+        "requires": "LIFT",
+        "stage": "右臂抓取粉色块",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "verification": "After the lift, is the pink block visibly held between the raised right jaws?"
+      },
+      {
+        "applicability": "Can you see the right jaws holding the pink block before opening and withdrawing after the release attempt?",
+        "arm": "right",
+        "delay_ms": 450,
+        "evidence": "RELEASE",
+        "fault": "FAILED_ACTION",
+        "id": "pink_release",
+        "question": "After the right jaws withdraw, is the pink block resting on the tabletop?",
+        "recovery": {
+          "high": "将粉色块放稳在桌面上",
+          "low": "确认粉色块的位置后重新夹取，移到空桌面上方，降低后松开。",
+          "verify": "确认右夹爪退开后，粉色块留在桌面上。"
+        },
+        "requires": "NONE",
+        "stage": "右臂放置粉色块",
+        "trigger": "GRIPPER_OPEN",
+        "verification": "Is the pink block stationary on the tabletop as the open right jaws move clear?"
+      },
+      {
+        "applicability": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "arm": "left",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "id": "blue_grasp",
+        "question": "Did the blue block rise from its starting surface with the left jaws?",
+        "recovery": {
+          "high": "重新抓取蓝色块",
+          "low": "确认蓝色块的位置后，对准块的两侧，夹合后缓慢抬起。",
+          "verify": "确认蓝色块随左夹爪离开原来的支撑面。"
+        },
+        "requires": "LIFT",
+        "stage": "左臂抓取蓝色块",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "verification": "After the lift, is the blue block visibly held between the raised left jaws?"
+      },
+      {
+        "applicability": "",
+        "arm": "right",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "id": "pink_on_table",
+        "question": "Is the pink block resting directly on the tabletop?",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        },
+        "requires": "NONE",
+        "stage": "粉色块最终位置",
+        "trigger": "END",
+        "verification": ""
+      },
+      {
+        "applicability": "",
+        "arm": "left",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "id": "blue_on_pink",
+        "question": "Is the blue block resting on top of the pink block?",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        },
+        "requires": "NONE",
+        "stage": "蓝色块最终位置",
+        "trigger": "END",
+        "verification": ""
+      }
+    ],
+    "history_ids": [
+      "separate_procedure_and_goal"
+    ],
+    "prior_version": "stage-evidence-v1",
+    "runtime_adjustments": [
+      {
+        "rule_id": "pink_grasp",
+        "field": "applicability",
+        "generated": "Can you see the pink block on the drawer just before the right jaws close at it, and the jaws after they rise away, even if they are empty?",
+        "executed": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      },
+      {
+        "rule_id": "blue_grasp",
+        "field": "applicability",
+        "generated": "Can you see the blue block just before the left jaws close at it, and the jaws after they rise away, even if they are empty?",
+        "executed": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      }
+    ]
+  },
+  "pick_pepsi_transfer_place_plate_ep1": {
+    "cache_key": "5e2e2b448113ae44a73a3ea1ece1fd2d503c9ee52363348aa945d04d4e34d71a",
+    "plan_id": "a6f2b2e3496681e35a928aa50412369afbc91a8b9062100c76a11434034d8170",
+    "model": "gpt-6.2-sol",
+    "api": "responses",
+    "instruction": "Use the left arm to grasp the Pepsi can, transfer it to the right arm and then use the right arm to place it upright on the green plate.",
+    "experience_ids": [
+      "close_then_lift",
+      "identity_before_relation",
+      "order_needs_two_actions"
+    ],
+    "generation_attempts": 2,
+    "raw": "{\n  \"rules\": [\n    {\n      \"applicability\": \"Are the left jaws visible closing at the Pepsi can and then lifting away, even if they lift empty?\",\n      \"arm\": \"left\",\n      \"delay_ms\": 320,\n      \"evidence\": \"ATTEMPT\",\n      \"fault\": \"MISSED_GRASP\",\n      \"id\": \"left_grasp\",\n      \"question\": \"Did the Pepsi can rise with the left jaws after they closed?\",\n      \"recovery\": {\n        \"high\": \"重新抓起百事可乐罐\",\n        \"low\": \"对准罐身后再夹取并抬起\",\n        \"verify\": \"确认罐身随左夹爪离开桌面\"\n      },\n      \"requires\": \"LIFT\",\n      \"stage\": \"左臂抓取\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"verification\": \"Is the Pepsi can visible between the raised left jaws rather than at its pre-close position?\"\n    },\n    {\n      \"applicability\": \"Do the right jaws visibly begin their receiving approach into the handoff area?\",\n      \"arm\": \"right\",\n      \"delay_ms\": 0,\n      \"evidence\": \"PRE_BOUNDARY\",\n      \"fault\": \"WRONG_ORDER\",\n      \"id\": \"handoff_ready\",\n      \"question\": \"Was the Pepsi can visibly held by the left jaws when the right jaws began their receiving approach?\",\n      \"recovery\": {\n        \"high\": \"先确认左臂持罐再交接\",\n        \"low\": \"检查左夹爪是否持罐，必要时重新夹取\",\n        \"verify\": \"确认右臂开始接罐时左夹爪仍持罐\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"交接准备\",\n      \"trigger\": \"MOTION_STARTED\",\n      \"verification\": \"In the views immediately before entry, is the Pepsi can clear of the tabletop and aligned between the left jaw tips?\"\n    },\n    {\n      \"applicability\": \"Do the left jaws visibly open after the right jaws attempt to receive the Pepsi can, and are the left jaws visibly clear afterward?\",\n      \"arm\": \"left\",\n      \"delay_ms\": 500,\n      \"evidence\": \"RELEASE\",\n      \"fault\": \"FAILED_ACTION\",\n      \"id\": \"handoff_complete\",\n      \"question\": \"After the left jaws cleared, was the Pepsi can visibly held by the right jaws?\",\n      \"recovery\": {\n        \"high\": \"恢复右臂持罐\",\n        \"low\": \"检查罐的位置，重新对准右夹爪后再交接\",\n        \"verify\": \"确认左夹爪退出后右夹爪仍持罐\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"交接完成\",\n      \"trigger\": \"GRIPPER_OPEN\",\n      \"verification\": \"If the right jaws move after release, does the Pepsi can follow them?\"\n    },\n    {\n      \"applicability\": \"\",\n      \"arm\": \"right\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"id\": \"can_on_plate\",\n      \"question\": \"Is the Pepsi can, identified by its Pepsi branding, resting on the green plate?\",\n      \"recovery\": {\n        \"high\": \"将百事可乐罐放到绿盘上\",\n        \"low\": \"对准盘面后重新放置\",\n        \"verify\": \"确认百事可乐罐由绿盘承托\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"绿盘落位\",\n      \"trigger\": \"END\",\n      \"verification\": \"\"\n    },\n    {\n      \"applicability\": \"\",\n      \"arm\": \"right\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"id\": \"can_upright\",\n      \"question\": \"Is the Pepsi can, identified by its Pepsi branding, standing on its base rather than lying on its side?\",\n      \"recovery\": {\n        \"high\": \"扶正百事可乐罐\",\n        \"low\": \"重新放置，使罐底朝下\",\n        \"verify\": \"确认罐底朝下且罐身直立\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"罐身直立\",\n      \"trigger\": \"END\",\n      \"verification\": \"\"\n    }\n  ]\n}",
+    "rules": [
+      {
+        "applicability": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "arm": "left",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "id": "left_grasp",
+        "question": "Did the Pepsi can rise with the left jaws after they closed?",
+        "recovery": {
+          "high": "重新抓起百事可乐罐",
+          "low": "对准罐身后再夹取并抬起",
+          "verify": "确认罐身随左夹爪离开桌面"
+        },
+        "requires": "LIFT",
+        "stage": "左臂抓取",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "verification": "Is the Pepsi can visible between the raised left jaws rather than at its pre-close position?"
+      },
+      {
+        "applicability": "Do the right jaws visibly begin their receiving approach into the handoff area?",
+        "arm": "right",
+        "delay_ms": 0,
+        "evidence": "PRE_BOUNDARY",
+        "fault": "WRONG_ORDER",
+        "id": "handoff_ready",
+        "question": "Was the Pepsi can visibly held by the left jaws when the right jaws began their receiving approach?",
+        "recovery": {
+          "high": "先确认左臂持罐再交接",
+          "low": "检查左夹爪是否持罐，必要时重新夹取",
+          "verify": "确认右臂开始接罐时左夹爪仍持罐"
+        },
+        "requires": "NONE",
+        "stage": "交接准备",
+        "trigger": "MOTION_STARTED",
+        "verification": "In the views immediately before entry, is the Pepsi can clear of the tabletop and aligned between the left jaw tips?"
+      },
+      {
+        "applicability": "Do the left jaws visibly open after the right jaws attempt to receive the Pepsi can, and are the left jaws visibly clear afterward?",
+        "arm": "left",
+        "delay_ms": 500,
+        "evidence": "RELEASE",
+        "fault": "FAILED_ACTION",
+        "id": "handoff_complete",
+        "question": "After the left jaws cleared, was the Pepsi can visibly held by the right jaws?",
+        "recovery": {
+          "high": "恢复右臂持罐",
+          "low": "检查罐的位置，重新对准右夹爪后再交接",
+          "verify": "确认左夹爪退出后右夹爪仍持罐"
+        },
+        "requires": "NONE",
+        "stage": "交接完成",
+        "trigger": "GRIPPER_OPEN",
+        "verification": "If the right jaws move after release, does the Pepsi can follow them?"
+      },
+      {
+        "applicability": "",
+        "arm": "right",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "id": "can_on_plate",
+        "question": "Is the Pepsi can, identified by its Pepsi branding, resting on the green plate?",
+        "recovery": {
+          "high": "将百事可乐罐放到绿盘上",
+          "low": "对准盘面后重新放置",
+          "verify": "确认百事可乐罐由绿盘承托"
+        },
+        "requires": "NONE",
+        "stage": "绿盘落位",
+        "trigger": "END",
+        "verification": ""
+      },
+      {
+        "applicability": "",
+        "arm": "right",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "id": "can_upright",
+        "question": "Is the Pepsi can, identified by its Pepsi branding, standing on its base rather than lying on its side?",
+        "recovery": {
+          "high": "扶正百事可乐罐",
+          "low": "重新放置，使罐底朝下",
+          "verify": "确认罐底朝下且罐身直立"
+        },
+        "requires": "NONE",
+        "stage": "罐身直立",
+        "trigger": "END",
+        "verification": ""
+      }
+    ],
+    "history_ids": [
+      "separate_procedure_and_goal"
+    ],
+    "prior_version": "stage-evidence-v1",
+    "runtime_adjustments": [
+      {
+        "rule_id": "left_grasp",
+        "field": "applicability",
+        "generated": "Are the left jaws visible closing at the Pepsi can and then lifting away, even if they lift empty?",
+        "executed": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      }
+    ]
+  },
+  "pick_cube_transfer_place_basket_ep1": {
+    "cache_key": "fe2c4900c98f4c924845d4f5482997c61a2c677c9c0e0f48d1f1f14f6d6e1d12",
+    "plan_id": "58a4dcd1402614c69c3f79a5d2a86d0bc877b08e2f4579ba5e3ec635d076ea30",
+    "model": "gpt-6.2-sol",
+    "api": "responses",
+    "instruction": "Use the right arm to grasp the blue cube, transfer it to the left arm and then use the left arm to put it in the basket.",
+    "experience_ids": [
+      "order_needs_two_actions",
+      "close_then_lift",
+      "identity_before_relation"
+    ],
+    "generation_attempts": 1,
+    "raw": "{\n  \"rules\": [\n    {\n      \"applicability\": \"Can you see the right jaws close at the blue cube's pickup location and then lift away, whether or not they hold anything?\",\n      \"arm\": \"right\",\n      \"delay_ms\": 320,\n      \"evidence\": \"ATTEMPT\",\n      \"fault\": \"MISSED_GRASP\",\n      \"id\": \"right_pickup\",\n      \"question\": \"Did the blue cube rise with the right jaws after they closed?\",\n      \"recovery\": {\n        \"high\": \"重新用右爪抓取蓝色方块\",\n        \"low\": \"确认方块位置后，将右爪对准方块两侧，再闭合并试提。\",\n        \"verify\": \"确认蓝色方块随右爪抬起。\"\n      },\n      \"requires\": \"LIFT\",\n      \"stage\": \"右臂抓取\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"verification\": \"In the lifted view, is the blue cube visibly between the right jaw tips rather than at its pickup spot?\"\n    },\n    {\n      \"applicability\": \"Can you see the left jaws close at the blue cube during a handoff attempt and then lift away, even if the jaws are empty?\",\n      \"arm\": \"left\",\n      \"delay_ms\": 320,\n      \"evidence\": \"ATTEMPT\",\n      \"fault\": \"MISSED_GRASP\",\n      \"id\": \"left_receive\",\n      \"question\": \"Did the blue cube rise with the left jaws as they lifted away from the handoff point?\",\n      \"recovery\": {\n        \"high\": \"重新完成蓝色方块的交接\",\n        \"low\": \"先确认方块由哪只爪持有，再让左爪对准方块露出的两侧重新接取。\",\n        \"verify\": \"确认蓝色方块随左爪离开交接位置。\"\n      },\n      \"requires\": \"LIFT\",\n      \"stage\": \"左臂接取\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"verification\": \"After the left jaws move clear of the right jaws, is the blue cube still between the left jaw tips?\"\n    },\n    {\n      \"applicability\": \"Has the left arm's receiving motion settled, with both the right-arm pickup and the left-arm take visible in the timeline?\",\n      \"arm\": \"left\",\n      \"delay_ms\": 250,\n      \"evidence\": \"TIMELINE\",\n      \"fault\": \"WRONG_ORDER\",\n      \"id\": \"handoff_order\",\n      \"question\": \"Did the right jaws lift the blue cube before the left jaws took it?\",\n      \"recovery\": {\n        \"high\": \"恢复先右抓、后左接的顺序\",\n        \"low\": \"确认方块当前的位置和持有状态；如需重试，先由右爪提起方块，再让左爪接取。\",\n        \"verify\": \"确认画面先显示右爪提起方块，再显示左爪接取。\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"交接顺序\",\n      \"trigger\": \"MOTION_SETTLED\",\n      \"verification\": \"In the view just before the left jaws close on the blue cube, is the cube visibly held between the right jaws?\"\n    },\n    {\n      \"applicability\": \"\",\n      \"arm\": \"left\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"id\": \"cube_in_basket\",\n      \"question\": \"Is the blue cube visibly inside the basket in the final frame?\",\n      \"recovery\": {\n        \"high\": \"\",\n        \"low\": \"\",\n        \"verify\": \"\"\n      },\n      \"requires\": \"NONE\",\n      \"stage\": \"最终入篮\",\n      \"trigger\": \"END\",\n      \"verification\": \"\"\n    }\n  ]\n}",
+    "rules": [
+      {
+        "applicability": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "arm": "right",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "id": "right_pickup",
+        "question": "Did the blue cube rise with the right jaws after they closed?",
+        "recovery": {
+          "high": "重新用右爪抓取蓝色方块",
+          "low": "确认方块位置后，将右爪对准方块两侧，再闭合并试提。",
+          "verify": "确认蓝色方块随右爪抬起。"
+        },
+        "requires": "LIFT",
+        "stage": "右臂抓取",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "verification": "In the lifted view, is the blue cube visibly between the right jaw tips rather than at its pickup spot?"
+      },
+      {
+        "applicability": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "arm": "left",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "id": "left_receive",
+        "question": "Did the blue cube rise with the left jaws as they lifted away from the handoff point?",
+        "recovery": {
+          "high": "重新完成蓝色方块的交接",
+          "low": "先确认方块由哪只爪持有，再让左爪对准方块露出的两侧重新接取。",
+          "verify": "确认蓝色方块随左爪离开交接位置。"
+        },
+        "requires": "LIFT",
+        "stage": "左臂接取",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "verification": "After the left jaws move clear of the right jaws, is the blue cube still between the left jaw tips?"
+      },
+      {
+        "applicability": "Has the left arm's receiving motion settled, with both the right-arm pickup and the left-arm take visible in the timeline?",
+        "arm": "left",
+        "delay_ms": 250,
+        "evidence": "TIMELINE",
+        "fault": "WRONG_ORDER",
+        "id": "handoff_order",
+        "question": "Did the right jaws lift the blue cube before the left jaws took it?",
+        "recovery": {
+          "high": "恢复先右抓、后左接的顺序",
+          "low": "确认方块当前的位置和持有状态；如需重试，先由右爪提起方块，再让左爪接取。",
+          "verify": "确认画面先显示右爪提起方块，再显示左爪接取。"
+        },
+        "requires": "NONE",
+        "stage": "交接顺序",
+        "trigger": "MOTION_SETTLED",
+        "verification": "In the view just before the left jaws close on the blue cube, is the cube visibly held between the right jaws?"
+      },
+      {
+        "applicability": "",
+        "arm": "left",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "id": "cube_in_basket",
+        "question": "Is the blue cube visibly inside the basket in the final frame?",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        },
+        "requires": "NONE",
+        "stage": "最终入篮",
+        "trigger": "END",
+        "verification": ""
+      }
+    ],
+    "history_ids": [
+      "separate_procedure_and_goal"
+    ],
+    "prior_version": "stage-evidence-v1",
+    "runtime_adjustments": [
+      {
+        "rule_id": "right_pickup",
+        "field": "applicability",
+        "generated": "Can you see the right jaws close at the blue cube's pickup location and then lift away, whether or not they hold anything?",
+        "executed": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      },
+      {
+        "rule_id": "left_receive",
+        "field": "applicability",
+        "generated": "Can you see the left jaws close at the blue cube during a handoff attempt and then lift away, even if the jaws are empty?",
+        "executed": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      }
+    ]
+  }
+}

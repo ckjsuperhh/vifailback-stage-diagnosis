@@ -1,0 +1,308 @@
+{
+  "stack_three_color_cubes_ep1": {
+    "cache_key": "8a95107d4cc749c467b6be7836db93d3b80e6c6210a8a0cf72927049b02df0f1",
+    "plan_id": "c17e445b8b5f1696d59239d809178abea9672d3ec6f68547f9af9c03fd783f17",
+    "model": "Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+    "api": "chat",
+    "instruction": "Use the left arm to stack the green cube on top of the blue cube. Subsequently, use the right arm to place the red cube on top of the green one to complete the three-layer structure.",
+    "experience_ids": [
+      "placement_before_occlusion",
+      "identity_before_relation",
+      "close_then_lift"
+    ],
+    "generation_attempts": 1,
+    "raw": "{\n  \"rules\": [\n    {\n      \"id\": \"stack_green_on_blue\",\n      \"stage\": \"Stack Green Cube on Blue Cube\",\n      \"arm\": \"left\",\n      \"trigger\": \"MOTION_STARTED\",\n      \"requires\": \"CLOSE\",\n      \"delay_ms\": 0,\n      \"evidence\": \"PRE_BOUNDARY\",\n      \"fault\": \"FAILED_ACTION\",\n      \"applicability\": \"Is the left arm's jaws visibly closing around the green cube and positioned directly above the blue cube?\",\n      \"question\": \"Is the green cube visibly grasped and aligned above the blue cube?\",\n      \"verification\": \"Is the green cube visibly resting on top of the blue cube after the left arm's jaws open?\",\n      \"recovery\": {\n        \"high\": \"调整左臂位置，确保绿色立方体正对蓝色立方体上方\",\n        \"low\": \"重新靠近绿色立方体并尝试抓取\",\n        \"verify\": \"确认绿色立方体是否已稳定放置在蓝色立方体上\"\n      }\n    },\n    {\n      \"id\": \"place_red_on_green\",\n      \"stage\": \"Place Red Cube on Green Cube\",\n      \"arm\": \"right\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"requires\": \"LIFT\",\n      \"delay_ms\": 0,\n      \"evidence\": \"TRANSITION\",\n      \"fault\": \"FAILED_ACTION\",\n      \"applicability\": \"Has the right arm's jaws visibly closed around the red cube and lifted it above the green cube?\",\n      \"question\": \"Is the red cube visibly grasped and lifted above the green cube?\",\n      \"verification\": \"Is the red cube visibly resting on top of the green cube after the right arm's jaws open?\",\n      \"recovery\": {\n        \"high\": \"调整右臂位置，确保红色立方体正对绿色立方体上方\",\n        \"low\": \"重新靠近红色立方体并尝试抓取\",\n        \"verify\": \"确认红色立方体是否已稳定放置在绿色立方体上\"\n      }\n    },\n    {\n      \"id\": \"final_structure\",\n      \"stage\": \"Final Structure\",\n      \"arm\": \"right\",\n      \"trigger\": \"END\",\n      \"requires\": \"NONE\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"applicability\": \"\",\n      \"question\": \"\",\n      \"verification\": \"\",\n      \"recovery\": {\n        \"high\": \"无需操作，结构已完成\",\n        \"low\": \"检查结构是否稳定\",\n        \"verify\": \"确认三层结构是否完整且稳定\"\n      }\n    }\n  ]\n}",
+    "rules": [
+      {
+        "id": "stack_green_on_blue",
+        "stage": "Stack Green Cube on Blue Cube",
+        "arm": "left",
+        "trigger": "MOTION_STARTED",
+        "requires": "CLOSE",
+        "delay_ms": 0,
+        "evidence": "PRE_BOUNDARY",
+        "fault": "FAILED_ACTION",
+        "applicability": "Is the left arm's jaws visibly closing around the green cube and positioned directly above the blue cube?",
+        "question": "Is the green cube visibly grasped and aligned above the blue cube?",
+        "verification": "Is the green cube visibly resting on top of the blue cube after the left arm's jaws open?",
+        "recovery": {
+          "high": "调整左臂位置，确保绿色立方体正对蓝色立方体上方",
+          "low": "重新靠近绿色立方体并尝试抓取",
+          "verify": "确认绿色立方体是否已稳定放置在蓝色立方体上"
+        }
+      },
+      {
+        "id": "place_red_on_green",
+        "stage": "Place Red Cube on Green Cube",
+        "arm": "right",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "requires": "LIFT",
+        "delay_ms": 0,
+        "evidence": "ATTEMPT",
+        "fault": "FAILED_ACTION",
+        "applicability": "Has the right arm's jaws visibly closed around the red cube and lifted it above the green cube?",
+        "question": "Is the red cube visibly grasped and lifted above the green cube?",
+        "verification": "Is the red cube visibly resting on top of the green cube after the right arm's jaws open?",
+        "recovery": {
+          "high": "调整右臂位置，确保红色立方体正对绿色立方体上方",
+          "low": "重新靠近红色立方体并尝试抓取",
+          "verify": "确认红色立方体是否已稳定放置在绿色立方体上"
+        }
+      },
+      {
+        "id": "final_structure",
+        "stage": "Final Structure",
+        "arm": "right",
+        "trigger": "END",
+        "requires": "NONE",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "applicability": "",
+        "question": "Does the final view show the requested physical task outcome?",
+        "verification": "",
+        "recovery": {
+          "high": "无需操作，结构已完成",
+          "low": "检查结构是否稳定",
+          "verify": "确认三层结构是否完整且稳定"
+        }
+      }
+    ],
+    "history_ids": [],
+    "prior_version": "stage-evidence-v1",
+    "runtime_adjustments": [
+      {
+        "rule_id": "place_red_on_green",
+        "field": "evidence",
+        "generated": "TRANSITION",
+        "executed": "ATTEMPT"
+      },
+      {
+        "rule_id": "final_structure",
+        "field": "question",
+        "generated": "",
+        "executed": "Does the final view show the requested physical task outcome?"
+      }
+    ]
+  },
+  "pull_bottom_drawer_put_can_ep1": {
+    "cache_key": "68366e1ee08bfae96ade4a8b16dea2b6e725e11016dc7b4db05d93b02b45a43d",
+    "plan_id": "0bbd0f59617720aaac1f0efc87e0ef1ebe26b859496f1fb03ae77845d078fad2",
+    "model": "Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+    "api": "chat",
+    "instruction": "Use the left arm to pull the bottom drawer open, then use the right arm to place the can on the table into the drawer, and finally close the drawer with the left arm.",
+    "experience_ids": [
+      "destination_region_if_release_unobserved",
+      "placement_before_occlusion",
+      "covered_destination"
+    ],
+    "generation_attempts": 1,
+    "raw": "{\n  \"rules\": [\n    {\n      \"id\": \"pull_start\",\n      \"stage\": \"Pull Start\",\n      \"arm\": \"left\",\n      \"trigger\": \"MOTION_STARTED\",\n      \"requires\": \"NONE\",\n      \"delay_ms\": 0,\n      \"evidence\": \"PRE_BOUNDARY\",\n      \"fault\": \"FAILED_ACTION\",\n      \"applicability\": \"Is the left arm visibly approaching the drawer and engaging it, with jaws near or touching the drawer edge?\",\n      \"question\": \"Is the left arm visibly pulling the drawer open, with jaws contacting the drawer edge?\",\n      \"verification\": \"Is the drawer visibly moving away from its closed position, with the left arm still engaged?\",\n      \"recovery\": {\n        \"high\": \"检查抽屉是否被正确抓取并开始拉开\",\n        \"low\": \"尝试重新靠近并抓取抽屉边缘\",\n        \"verify\": \"确认抽屉是否明显开始移动\"\n      }\n    },\n    {\n      \"id\": \"place_can\",\n      \"stage\": \"Place Can\",\n      \"arm\": \"right\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"requires\": \"CLOSE\",\n      \"delay_ms\": 320,\n      \"evidence\": \"ATTEMPT\",\n      \"fault\": \"MISSED_GRASP\",\n      \"applicability\": \"Has the right arm visibly closed around the can and lifted it from the table?\",\n      \"question\": \"Is the right arm visibly grasping the can and lifting it off the table?\",\n      \"verification\": \"Is the can visibly rising with the right arm’s jaws, not sliding or falling?\",\n      \"recovery\": {\n        \"high\": \"确认是否正确抓取并提起罐子\",\n        \"low\": \"尝试重新抓取罐子并提起\",\n        \"verify\": \"确认罐子是否随右臂一同上升\"\n      }\n    },\n    {\n      \"id\": \"close_drawer\",\n      \"stage\": \"Close Drawer\",\n      \"arm\": \"left\",\n      \"trigger\": \"MOTION_SETTLED\",\n      \"requires\": \"LIFT\",\n      \"delay_ms\": 800,\n      \"evidence\": \"TRANSITION\",\n      \"fault\": \"FAILED_ACTION\",\n      \"applicability\": \"Has the left arm visibly moved to close the drawer after the can is placed?\",\n      \"question\": \"Is the left arm visibly closing the drawer, with jaws contacting the drawer edge?\",\n      \"verification\": \"Is the drawer visibly closing, with the left arm still engaged?\",\n      \"recovery\": {\n        \"high\": \"检查是否正确关闭抽屉\",\n        \"low\": \"尝试重新靠近并关闭抽屉\",\n        \"verify\": \"确认抽屉是否明显开始关闭\"\n      }\n    },\n    {\n      \"id\": \"end_check\",\n      \"stage\": \"End\",\n      \"arm\": \"left\",\n      \"trigger\": \"END\",\n      \"requires\": \"NONE\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"applicability\": \"\",\n      \"question\": \"\",\n      \"verification\": \"\",\n      \"recovery\": {\n        \"high\": \"\",\n        \"low\": \"\",\n        \"verify\": \"\"\n      }\n    }\n  ]\n}",
+    "rules": [
+      {
+        "id": "pull_start",
+        "stage": "Pull Start",
+        "arm": "left",
+        "trigger": "MOTION_STARTED",
+        "requires": "NONE",
+        "delay_ms": 0,
+        "evidence": "PRE_BOUNDARY",
+        "fault": "FAILED_ACTION",
+        "applicability": "Is the left arm visibly approaching the drawer and engaging it, with jaws near or touching the drawer edge?",
+        "question": "Is the left arm visibly pulling the drawer open, with jaws contacting the drawer edge?",
+        "verification": "Is the drawer visibly moving away from its closed position, with the left arm still engaged?",
+        "recovery": {
+          "high": "检查抽屉是否被正确抓取并开始拉开",
+          "low": "尝试重新靠近并抓取抽屉边缘",
+          "verify": "确认抽屉是否明显开始移动"
+        }
+      },
+      {
+        "id": "place_can",
+        "stage": "Place Can",
+        "arm": "right",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "requires": "LIFT",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "applicability": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "question": "Is the right arm visibly grasping the can and lifting it off the table?",
+        "verification": "Is the can visibly rising with the right arm’s jaws, not sliding or falling?",
+        "recovery": {
+          "high": "确认是否正确抓取并提起罐子",
+          "low": "尝试重新抓取罐子并提起",
+          "verify": "确认罐子是否随右臂一同上升"
+        }
+      },
+      {
+        "id": "close_drawer",
+        "stage": "Close Drawer",
+        "arm": "left",
+        "trigger": "MOTION_SETTLED",
+        "requires": "LIFT",
+        "delay_ms": 800,
+        "evidence": "MOVEMENT",
+        "fault": "FAILED_ACTION",
+        "applicability": "Has the left arm visibly moved to close the drawer after the can is placed?",
+        "question": "Is the left arm visibly closing the drawer, with jaws contacting the drawer edge?",
+        "verification": "Is the drawer visibly closing, with the left arm still engaged?",
+        "recovery": {
+          "high": "检查是否正确关闭抽屉",
+          "low": "尝试重新靠近并关闭抽屉",
+          "verify": "确认抽屉是否明显开始关闭"
+        }
+      },
+      {
+        "id": "end_check",
+        "stage": "End",
+        "arm": "left",
+        "trigger": "END",
+        "requires": "NONE",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "applicability": "",
+        "question": "Does the final view show the requested physical task outcome?",
+        "verification": "",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        }
+      }
+    ],
+    "history_ids": [],
+    "prior_version": "stage-evidence-v1",
+    "runtime_adjustments": [
+      {
+        "rule_id": "place_can",
+        "field": "requires",
+        "generated": "CLOSE",
+        "executed": "LIFT"
+      },
+      {
+        "rule_id": "place_can",
+        "field": "applicability",
+        "generated": "Has the right arm visibly closed around the can and lifted it from the table?",
+        "executed": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      },
+      {
+        "rule_id": "close_drawer",
+        "field": "evidence",
+        "generated": "TRANSITION",
+        "executed": "MOVEMENT"
+      },
+      {
+        "rule_id": "end_check",
+        "field": "question",
+        "generated": "",
+        "executed": "Does the final view show the requested physical task outcome?"
+      }
+    ]
+  },
+  "pour_water_transparent_cup_ep1": {
+    "cache_key": "86137ab05566ce61a3b161ccdc48a6fd868dbe9dc913414dbb19ad14a768c722",
+    "plan_id": "826871fbf3b4016ea97e9d8d134a1f5b3ac97d78c68c4c3f7923ba77e3807f68",
+    "model": "Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+    "api": "chat",
+    "instruction": "Use the right arm to grasp the handle of the pink cup and pour the colored water into the transparent cup.",
+    "experience_ids": [
+      "liquid_in_receiver",
+      "possession_then_loss",
+      "close_then_lift"
+    ],
+    "generation_attempts": 2,
+    "raw": "{\n  \"rules\": [\n    {\n      \"id\": \"pour_attempt\",\n      \"stage\": \"Pour Attempt\",\n      \"arm\": \"right\",\n      \"trigger\": \"LIFT_AFTER_CLOSE\",\n      \"requires\": \"CLOSE\",\n      \"delay_ms\": 0,\n      \"evidence\": \"ATTEMPT\",\n      \"fault\": \"FAILED_ACTION\",\n      \"applicability\": \"Is the right arm visibly closing around the pink cup handle and lifting it?\",\n      \"question\": \"Is the right arm visibly grasping the pink cup handle and lifting it?\",\n      \"verification\": \"Does the pink cup visibly rise with the right jaws after closing?\",\n      \"recovery\": {\n        \"high\": \"确认是否正确抓取杯柄并抬升\",\n        \"low\": \"尝试重新抓取杯柄并抬升\",\n        \"verify\": \"检查杯体是否随右臂一同抬起\"\n      }\n    },\n    {\n      \"id\": \"pour_transfer\",\n      \"stage\": \"Pour Transfer\",\n      \"arm\": \"right\",\n      \"trigger\": \"MOTION_SETTLED\",\n      \"requires\": \"LIFT\",\n      \"delay_ms\": 320,\n      \"evidence\": \"MOVEMENT\",\n      \"fault\": \"MISSED_GRASP\",\n      \"applicability\": \"Has the right arm visibly moved the pink cup over the transparent cup?\",\n      \"question\": \"Has the pink cup visibly moved toward the transparent cup?\",\n      \"verification\": \"Is colored liquid visibly flowing into the transparent cup?\",\n      \"recovery\": {\n        \"high\": \"确认是否正确倾倒液体\",\n        \"low\": \"调整角度重新倾倒\",\n        \"verify\": \"观察液体是否流入透明杯\"\n      }\n    },\n    {\n      \"id\": \"pour_end\",\n      \"stage\": \"Pour End\",\n      \"arm\": \"right\",\n      \"trigger\": \"END\",\n      \"requires\": \"NONE\",\n      \"delay_ms\": 0,\n      \"evidence\": \"CURRENT\",\n      \"fault\": \"NONE\",\n      \"applicability\": \"\",\n      \"question\": \"\",\n      \"verification\": \"\",\n      \"recovery\": {\n        \"high\": \"确认液体已成功倒入透明杯\",\n        \"low\": \"无需操作，任务完成\",\n        \"verify\": \"透明杯内是否可见液体\"\n      }\n    }\n  ]\n}",
+    "rules": [
+      {
+        "id": "pour_attempt",
+        "stage": "Pour Attempt",
+        "arm": "right",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "requires": "LIFT",
+        "delay_ms": 0,
+        "evidence": "ATTEMPT",
+        "fault": "FAILED_ACTION",
+        "applicability": "Is the right arm visibly closing around the pink cup handle and lifting it?",
+        "question": "Is the right arm visibly grasping the pink cup handle and lifting it?",
+        "verification": "Does the pink cup visibly rise with the right jaws after closing?",
+        "recovery": {
+          "high": "确认是否正确抓取杯柄并抬升",
+          "low": "尝试重新抓取杯柄并抬升",
+          "verify": "检查杯体是否随右臂一同抬起"
+        }
+      },
+      {
+        "id": "pour_transfer",
+        "stage": "Pour Transfer",
+        "arm": "right",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "requires": "LIFT",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "applicability": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "question": "Has the pink cup visibly moved toward the transparent cup?",
+        "verification": "Is colored liquid visibly flowing into the transparent cup?",
+        "recovery": {
+          "high": "确认是否正确倾倒液体",
+          "low": "调整角度重新倾倒",
+          "verify": "观察液体是否流入透明杯"
+        }
+      },
+      {
+        "id": "pour_end",
+        "stage": "Pour End",
+        "arm": "right",
+        "trigger": "END",
+        "requires": "NONE",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "applicability": "",
+        "question": "Does the final view show the requested physical task outcome?",
+        "verification": "",
+        "recovery": {
+          "high": "确认液体已成功倒入透明杯",
+          "low": "无需操作，任务完成",
+          "verify": "透明杯内是否可见液体"
+        }
+      }
+    ],
+    "history_ids": [],
+    "prior_version": "stage-evidence-v1",
+    "runtime_adjustments": [
+      {
+        "rule_id": "pour_attempt",
+        "field": "requires",
+        "generated": "CLOSE",
+        "executed": "LIFT"
+      },
+      {
+        "rule_id": "pour_transfer",
+        "field": "trigger",
+        "generated": "MOTION_SETTLED",
+        "executed": "LIFT_AFTER_CLOSE"
+      },
+      {
+        "rule_id": "pour_transfer",
+        "field": "evidence",
+        "generated": "MOVEMENT",
+        "executed": "ATTEMPT"
+      },
+      {
+        "rule_id": "pour_transfer",
+        "field": "applicability",
+        "generated": "Has the right arm visibly moved the pink cup over the transparent cup?",
+        "executed": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      },
+      {
+        "rule_id": "pour_end",
+        "field": "question",
+        "generated": "",
+        "executed": "Does the final view show the requested physical task outcome?"
+      }
+    ]
+  }
+}

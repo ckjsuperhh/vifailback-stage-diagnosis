@@ -1,0 +1,160 @@
+[
+  {
+    "id": "close_then_lift",
+    "terms": [
+      "grasp",
+      "grab",
+      "pick",
+      "pick up",
+      "bottle",
+      "cup",
+      "lift",
+      "stack",
+      "place"
+    ],
+    "mistake": "A moving jaw or a momentary feedback mismatch before contact was mistaken for an empty grasp.",
+    "lesson": "Use LIFT_AFTER_CLOSE with ATTEMPT and LIFT. Compare the named target just before closing with the view after lift. Ask whether the target rose with the jaws. For applicability ask about closing and withdrawing, including empty jaws. Only flag missed grasp if empty jaws withdrew and the visible target stayed put. A hidden target is UNKNOWN.",
+    "source": "run_vifailback.py GraspCheck; grasp_review.py PourGraspReview; development cases test tube and pink cup."
+  },
+  {
+    "id": "possession_then_loss",
+    "terms": [
+      "bottle",
+      "搬运",
+      "carry",
+      "transport",
+      "bowl",
+      "pour",
+      "cup",
+      "grasp"
+    ],
+    "mistake": "A stationary or hidden object was mistaken for a drop, and a real drop was missed after initial hold evidence left the recent window.",
+    "lesson": "Keep the lifted/held view until release. A drop needs visible earlier possession and later separation outside the intended destination. Intentional opening over the destination is ordinary placement.",
+    "source": "run_vifailback.py BottleDropCheck; eval_streaming_split.py FAULT_QUESTIONS; early bottle-in-bowl development replay."
+  },
+  {
+    "id": "settle_after_pull",
+    "terms": [
+      "unplug",
+      "charger",
+      "socket",
+      "strip",
+      "pull",
+      "detach",
+      "disconnected"
+    ],
+    "mistake": "The detector reported failure during alignment or used arm motion as proof that the plug separated.",
+    "lesson": "When PULL_START is available, check whether the right jaws visibly support the socket using views immediately before left-jaw engagement. The right grasp also has its own SUPPORT_GRASP_DONE check, even if the left arm never reaches the plug. A steady close next to the strip is a candidate miss, while steady bracing on the table can be correct. At PULL_END, allow 800 ms to check whether the connector separated. Approaching alone is only a cue. Use a separate terminal separation question; never promote right-jaw support to a terminal acceptance condition. A visible gap or independently resting connector supports separation. Occlusion is UNKNOWN. At END directly check physical separation; an approaching support arm is not proof of contact. A late approach cue can occur after successful withdrawal. Before judging missing support, require evidence of actual engagement while the plug is still seated; an already separated plug makes this entry question inapplicable.",
+    "source": "socket_window.py ConfirmationWindow; eval_socket_window.py; development unplug episodes 234 and 242. Stage replay ep194: candidate PULL_START at frame 265 despite visible separation."
+  },
+  {
+    "id": "covered_destination",
+    "terms": [
+      "drawer",
+      "lid",
+      "close",
+      "pot",
+      "cover",
+      "cabinet",
+      "box"
+    ],
+    "mistake": "The target became hidden by closing the container, and a projected overlap with the rim was confused with an object inside.",
+    "lesson": "Check placement while the cavity is visible and the gripper has released the object. For terminal success split earlier placement and final closed condition. Use the release view or action timeline; an obscured final frame cannot contradict earlier placement by itself.",
+    "source": "goal_checks.py history, placement_review and terminal checks for pot and bottom drawer."
+  },
+  {
+    "id": "identity_before_relation",
+    "terms": [
+      "bottle",
+      "plate",
+      "can",
+      "marker",
+      "color",
+      "drag",
+      "blue",
+      "red",
+      "wrong",
+      "stack",
+      "doll",
+      "stapler"
+    ],
+    "mistake": "A clear bottle in the right plate was counted as success for a task asking for a red-label drink bottle.",
+    "lesson": "Name and visually distinguish the specified object from plausible distractors before checking its physical relation to the destination. Split several independent objects or goals into separate checks. If identity is unobservable, answer UNKNOWN.",
+    "source": "eval_streaming_split.py PROCESS_FOCUS and FINAL_CRITERIA; goal_checks.py."
+  },
+  {
+    "id": "order_needs_two_actions",
+    "terms": [
+      "drag",
+      "then",
+      "before",
+      "after",
+      "basket",
+      "stack",
+      "cross",
+      "mark"
+    ],
+    "mistake": "A visually plausible final result was used as proof that a required earlier action had happened in the correct order.",
+    "lesson": "When order matters, use chronological action anchors with both visible operations. A missing or off-camera action is UNKNOWN. Hold the required final placement check separately.",
+    "source": "local_vlm.py BasketOrderReview; eval_streaming_split.py WRONG_ORDER verification."
+  },
+  {
+    "id": "liquid_in_receiver",
+    "terms": [
+      "pour",
+      "liquid",
+      "water",
+      "transparent",
+      "receiving",
+      "drink"
+    ],
+    "mistake": "Liquid left in the source cup was confused with successful transfer to the receiving cup.",
+    "lesson": "Ask whether visible colored liquid is in the named receiving vessel at END. Keep the source and receiver visually distinct. Ask a separate post-lift question about whether the source vessel was actually grasped.",
+    "source": "eval_streaming_split.py FINAL_CRITERIA; grasp_review.py."
+  },
+  {
+    "id": "placement_before_occlusion",
+    "terms": [
+      "drawer",
+      "stack",
+      "cube",
+      "block",
+      "pink",
+      "blue",
+      "place",
+      "table",
+      "lid",
+      "pot"
+    ],
+    "mistake": "Qwen3-VL-4B was unstable when a terminal frame required precise object-to-surface contact after a later object or container edge partly obscured the placement.",
+    "lesson": "If a placed object will be covered or its contact relation will be hard to judge later, add a stage check immediately after release and before the next placement or closure. Ask whether the object left its source and is visibly in the required destination region using two or three chronological frames. At END check the later object relation separately. Do not repeat a fragile direct-contact question from the terminal frame when an earlier clear placement result is available. Use UNKNOWN when the decisive contact area is hidden.",
+    "source": "vifailback-five50 episode 3253 and 25 successful pick_plate_from_drawer_put_pink_cube_ep1 episodes; terminal pink-on-table check was unreliable while blue-on-pink remained reliable."
+  },
+  {
+    "id": "destination_region_if_release_unobserved",
+    "terms": [
+      "pink block",
+      "blue block",
+      "drawer",
+      "table",
+      "place",
+      "stack"
+    ],
+    "mistake": "The model accepted the relation between stacked blocks although the stack was still on the raised source fixture.",
+    "lesson": "When the earlier placement is inconclusive but the later relation looks correct, compare the first and final views. Check where the bottom object is supported using the broad destination region and the raised source fixture as visual landmarks. Use an explicit contradiction to reject completion. A positive fallback does not replace missing stage evidence.",
+    "source": "vifailback-placement-prior-audit140 paired development audit; the location check recovered 6 missed failures and changed 0 of 25 success verdicts."
+  },
+  {
+    "id": "separate_stack_relation_from_gripper_hold",
+    "terms": [
+      "stack",
+      "pink block",
+      "blue block",
+      "onto the pink block",
+      "place"
+    ],
+    "mistake": "A block held between the gripper jaws can overlap the target block and appear stacked.",
+    "lesson": "After an apparently successful placement, ask a separate short question about whether the gripper jaws still visibly enclose the placed object. Only clear continued holding contradicts completion. If the contact region is hidden, keep the evidence inconclusive. For online timing use visible withdrawal or release anchors where available.",
+    "source": "vifailback-placement-prior-audit140 paired development audit; the explicit hold check recovered 1 additional miss and changed 0 of 25 success verdicts."
+  }
+]

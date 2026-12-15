@@ -1,0 +1,13 @@
+/data/
+/models/
+/output/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.sqlite3*
+*.log
+*.mp4
+*.parquet
+*.gguf

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机器人操作流式诊断 Demo</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.6 Inter, "Microsoft YaHei", sans-serif; color: #192739; background: #eef2f7; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 1050px; padding: 32px 24px; }
+  h1, h2, p { margin: 0 0 12px; }
+  h1 { font-size: clamp(25px, 5vw, 34px); }
+  h2 { font-size: 18px; }
+  header p, .muted { color: #526278; }
+  main { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
+  section { padding: 18px; background: #fff; border: 1px solid #d9e2ed; border-radius: 12px; }
+  section + section, .metrics { margin-top: 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 20px 0 16px; }
+  select, button { padding: 6px 9px; border: 1px solid #8799af; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
+  button { cursor: pointer; color: white; background: #244970; }
+  img { display: block; width: 100%; image-rendering: pixelated; border: 1px solid #e0e6ed; }
+  input { width: 100%; accent-color: #244970; }
+  dl { margin: 0; }
+  dt { font-weight: 700; }
+  dd { margin: 0 0 10px; }
+  dd:last-child { margin-bottom: 0; }
+  #status { font-weight: 700; }
+  #status[data-alert="true"] { color: #a3212a; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid #e0e6ed; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  @media(max-width: 700px) { main { grid-template-columns: 1fr; } body { padding: 20px 14px; } }
+</style>
+<header>
+  <h1>机器人操作流式诊断</h1>
+  <p id="instruction"></p>
+  <p><a id="switch-replay" hidden>切换数据</a></p>
+  <p id="template-notice" hidden>这是回放生成模板。<a href="index.html">打开 Demo 入口</a></p>
+</header>
+<div class="controls">
+  <label id="task-control" hidden>任务 <select id="task"></select></label>
+  <label>轨迹 <select id="case"></select></label>
+  <label>方法 <select id="mode"></select></label>
+  <button id="play" type="button">播放</button>
+  <button id="next" type="button">下一帧</button>
+  <button id="first-alert" type="button" hidden>跳到首次报警</button>
+</div>
+<main>
+  <div>
+    <section>
+      <h2 id="camera-title">合成侧视相机</h2>
+      <img id="image" alt="当前回放帧">
+      <input type="range" id="frame" min="0" value="0" aria-label="回放帧">
+      <p class="muted" id="time"></p>
+      <p class="muted" id="vision"></p>
+    </section>
+    <section>
+      <h2>本步使用的历史</h2>
+      <dl><dt>短期窗口（更新后）</dt><dd id="window"></dd>
+        <dt>长期事件（更新后）</dt><dd id="events"></dd>
+        <dt>本步读取的长期事件</dt><dd id="retrieved"></dd></dl>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>任务状态</h2>
+      <p id="status"></p>
+      <p id="evidence"></p>
+      <p class="muted" id="official" hidden></p>
+    </section>
+    <section id="vlm-panel" hidden>
+      <h2>本地视觉语言模型 · Qwen2.5-VL-3B</h2>
+      <p id="vlm-meta"></p>
+      <p id="vlm-result"></p>
+      <details id="vlm-structured" hidden><summary>模型收到的结构化变化量</summary><pre id="vlm-changes" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+    </section>
+    <section>
+      <h2>分层纠错建议</h2>
+      <p id="empty" class="muted">当前帧尚无失败诊断。</p>
+      <dl id="advice" hidden><dt>高层任务调整</dt><dd id="high"></dd>
+        <dt>低层下一步动作</dt><dd id="low"></dd>
+        <dt>动作后验证</dt><dd id="verify"></dd></dl>
+    </section>
+  </div>
+</main>
+<section class="metrics">
+  <h2 id="metrics-title">合成轨迹评测</h2>
+  <div class="scroll">
+    <table><thead><tr id="metrics-head"><th>方法</th><th>检出</th><th>误报</th><th>漏检</th><th>F1</th><th>平均延迟</th></tr></thead>
+      <tbody id="metrics"></tbody></table>
+  </div>
+</section>
+<script>
+  const [data] = [/*__DEMO_DATA__*/];
+  if (!data) {
+    document.getElementById("template-notice").hidden = false;
+    for (const selector of [".controls", "main", ".metrics"]) {
+      document.querySelector(selector).style.display = "none";
+    }
+  } else {
+  const labels = {current: "当前观测", window: "滑动窗口", hybrid: "混合记忆"};
+  const byId = (id) => document.getElementById(id);
+  const set = (id, text) => { byId(id).textContent = text; };
+  const caseSelect = byId("case"), modeSelect = byId("mode"), frame = byId("frame");
+  const taskSelect = byId("task");
+  const readFrames = () => data.runs[caseSelect.value].frames;
+  const switchReplay = byId("switch-replay");
+  switchReplay.hidden = false;
+  switchReplay.href = data.real ? "../replay.html" : "vifailback/replay.html";
+  switchReplay.textContent = data.real ? "打开合成轨迹" : "打开 ViFailback 真实轨迹";
+  const officialType = (type) => ({"gripper state": "夹爪状态", "gripper 6d-pose": "夹爪位姿", "task planning": "任务规划"})[type] || type || "类型未标注";
+  const officialLabel = (label, type) => label === "yes" ? officialType(type) + "失败" : label === "no" ? "无失败" : "暂无标注";
+  let timer = null;
+
+  function show() {
+    const row = readFrames()[Number(frame.value)];
+    if (data.real) {
+      byId("first-alert").disabled = !data.metrics[caseSelect.value].alarms[modeSelect.value].length;
+    }
+    const result = row.results[modeSelect.value];
+    const info = result.observation;
+    const point = (xy) => xy ? "(" + xy.map(value => value.toFixed(1)).join(", ") + ")" : "未检出";
+    byId("image").src = row.image;
+    set("time", "第 " + row.step + " 帧 · " + row.time.toFixed(2) + " 秒");
+    if (data.real) {
+      const run = data.runs[caseSelect.value];
+      const motion = info.motion === null ? "首帧" : (100 * info.motion).toFixed(1) + "%";
+      const readings = Object.entries(info.arms).map(([arm, signal]) =>
+        arm + "夹爪 · 指令 " + signal.command.toFixed(4) + " / 反馈 " + signal.measured.toFixed(4));
+      const target = {"grasp_coke_can_put_tray": "罐子", "grasp_cube_place_shelf": "原位试管帽", "grasp_bottle_place_bowl": "瓶盖", "grasp_duck_put_cup": "桌面小鸭"}[run.task];
+      if (target) {
+        const center = info.target_center?.map(value => value.toFixed(1)).join(", ");
+        readings.push(center ? target + " (" + center + ") px" : target + "位置待确认");
+      }
+      set("vision", [...readings, "相邻画面变化 " + motion].join(" ｜ "));
+      set("official", "官方轨迹标注（回放后核对） · " + officialLabel(run.official_failure, run.official_failure_type));
+    } else {
+      set("vision", "积木 " + point(info.block) + " · 末端 " + point(info.wrist)
+         + " · 盒子 " + point(info.goal) + " · 夹爪" + (info.closed ? "闭合" : "打开"));
+    }
+    set("window", result.window_steps.join("、") || "无");
+    const events = (items) => items.map((item) => (item.arm ? item.arm + "夹爪 · " : "") + item.kind + "（第 " + item.step + " 帧）").join("、") || "无";
+    set("events", events(result.events));
+    set("retrieved", events(result.retrieved_events));
+    const diagnostic = result.diagnostic;
+    const type = diagnostic ? " · " + data.failures[diagnostic.failure] : "";
+    set("status", result.stage + " · " + result.status + type + (result.alert ? " · 首次报警" : ""));
+    byId("status").dataset.alert = Boolean(diagnostic);
+    set("evidence", result.evidence);
+    byId("vlm-panel").hidden = !(data.vlm && modeSelect.value === "hybrid");
+    if (data.vlm && modeSelect.value === "hybrid") {
+      const review = result.vlm;
+      const statuses = {HELD: "持物", MISSED_GRASP: "未夹到", DROPPED: "滑落", ORDER_OK: "顺序符合任务", ORDER_VIOLATION: "疑似顺序异常", UNCERTAIN: "证据不足", UNPARSED: "输出无法解析", ERROR: "推理失败"};
+      const waiting = info.arms && Object.keys(info.arms).length > 1 ? "等待左爪收拢触发顺序检查" : "等待抬升或首次报警触发模型";
+      set("vlm-meta", review ? review.trigger + " · 第 " + review.step + " 帧 · " + review.seconds.toFixed(2) + " 秒 · 输入帧 " + review.frames.join("、") + (review.agreement ? " · 与规则" + review.agreement : "") : waiting);
+      set("vlm-result", review ? (statuses[review.status] || review.status) + " · " + (review.error || review.text || "无文本输出") : "模型结果将在触发帧后显示。");
+      byId("vlm-structured").hidden = !review?.evidence_summary;
+      set("vlm-changes", review?.evidence_summary || "");
+      if (review?.frame_strategy) {
+        byId("vlm-meta").textContent += " · " + review.frame_strategy
+          + (review.held_step == null ? "" : " · 此前持物证据 第 " + review.held_step + " 帧");
+      }
+    }
+    byId("advice").hidden = !diagnostic;
+    byId("empty").hidden = Boolean(diagnostic);
+    if (diagnostic) for (const field of ["high", "low", "verify"]) set(field, diagnostic[field]);
+  }
+
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+    set("play", "播放");
+  }
+
+  function advance() {
+    if (Number(frame.value) >= Number(frame.max)) {
+      pause();
+      return;
+    }
+    frame.value = Number(frame.value) + 1;
+    show();
+  }
+
+  if (!data.real) {
+    for (const [key, run] of Object.entries(data.runs)) caseSelect.add(new Option(run.label, key));
+  }
+  const addRow = (values) => {
+    const row = byId("metrics").insertRow();
+    for (const value of values) row.insertCell().textContent = value;
+  };
+  if (data.real) {
+    byId("official").hidden = false;
+    set("camera-title", "ViFailback 真实相机 · cam_high");
+    set("metrics-title", "逐轨迹报警与官方标注");
+    byId("metrics-head").replaceChildren();
+    for (const label of ["轨迹", "官方轨迹标注", "帧数", ...data.modes.map(mode => labels[mode])]) {
+      const column = document.createElement("th");
+      column.textContent = label;
+      byId("metrics-head").append(column);
+    }
+  }
+  for (const mode of data.modes) {
+    modeSelect.add(new Option(labels[mode], mode));
+    if (data.real) continue;
+    const metrics = data.metrics[mode];
+    const tr = byId("metrics").insertRow();
+    const delay = metrics.mean_delay_s === null ? "无匹配报警" : metrics.mean_delay_s.toFixed(2) + " s";
+    for (const value of [labels[mode], metrics.tp, metrics.fp, metrics.fn, metrics.f1.toFixed(2), delay]) {
+      tr.insertCell().textContent = value;
+    }
+  }
+  const reset = () => {
+    pause();
+    frame.value = 0;
+    frame.max = readFrames().length - 1;
+    show();
+  };
+  function selectTask() {
+    const task = taskSelect.value;
+    const entries = Object.entries(data.runs).filter(([, run]) => run.task === task);
+    set("instruction", "ViFailback · " + data.tasks[task].instruction);
+    caseSelect.replaceChildren();
+    byId("metrics").replaceChildren();
+    for (const [key, run] of entries) {
+      const score = data.metrics[key];
+      const label = officialLabel(run.official_failure, run.official_failure_type);
+      caseSelect.add(new Option(run.label + " · " + label, key));
+      addRow([run.label, label, score.frames,
+        ...data.modes.map(mode => score.alarms[mode].map(n => "第 " + n + " 帧").join("、") || "无报警")]);
+    }
+    if (entries.some(([key]) => key === "episode_6")) caseSelect.value = "episode_6";
+    reset();
+  }
+  frame.addEventListener("input", show);
+  caseSelect.addEventListener("change", reset);
+  modeSelect.addEventListener("change", show);
+  byId("next").addEventListener("click", () => { pause(); advance(); });
+  if (data.real) {
+    byId("first-alert").hidden = false;
+    byId("first-alert").addEventListener("click", () => {
+      const first = data.metrics[caseSelect.value].alarms[modeSelect.value][0];
+      if (first === undefined) return;
+      pause();
+      frame.value = first;
+      show();
+    });
+  }
+  byId("play").addEventListener("click", () => {
+    if (timer !== null) { pause(); return; }
+    if (frame.value === frame.max) { frame.value = 0; show(); }
+    set("play", "暂停");
+    timer = setInterval(advance, data.fps ? 1000 / data.fps : 250);
+  });
+  if (data.modes.includes("hybrid")) modeSelect.value = "hybrid";
+  if (data.runs.slip) caseSelect.value = "slip";
+  if (data.real) {
+    byId("task-control").hidden = false;
+    for (const [key, task] of Object.entries(data.tasks)) taskSelect.add(new Option(task.name, key));
+    taskSelect.addEventListener("change", selectTask);
+    selectTask();
+  } else {
+    reset();
+  }
+  }
+</script>

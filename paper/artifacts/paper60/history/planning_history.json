@@ -1,0 +1,56 @@
+{
+  "scope": "related",
+  "tasks": {
+    "pour_water_transparent_cup_ep1": [
+      {
+        "id": "separate_procedure_and_goal",
+        "observation": "The development audit found differences between terminal predictions and trajectory outcome labels.",
+        "guidance": "Use one directly visible physical relation per final question. Keep arm support, grip technique, and intermediate order as separate process questions. Unknown visual evidence alone cannot establish failure."
+      },
+      {
+        "id": "boundary_recheck",
+        "observation": "Previous process reviews reached a candidate boundary but could not confirm the attempt.",
+        "guidance": "Ask a separate question that establishes the attempt occurred, regardless of success. Use before/after views from the actual stage and defer if either state is hidden."
+      },
+      {
+        "id": "budget_pressure",
+        "observation": "Earlier process candidates exhausted the review budget in some runs.",
+        "guidance": "Prioritize independently observable high-impact transitions. Avoid redundant questions that fire on routine motion and reserve capacity for the later outcome check."
+      }
+    ],
+    "pull_bottom_drawer_put_can_ep1": [
+      {
+        "id": "budget_pressure",
+        "observation": "Earlier process candidates exhausted the review budget in some runs.",
+        "guidance": "Prioritize independently observable high-impact transitions. Avoid redundant questions that fire on routine motion and reserve capacity for the later outcome check."
+      },
+      {
+        "id": "boundary_recheck",
+        "observation": "Previous process reviews reached a candidate boundary but could not confirm the attempt.",
+        "guidance": "Ask a separate question that establishes the attempt occurred, regardless of success. Use before/after views from the actual stage and defer if either state is hidden."
+      },
+      {
+        "id": "separate_procedure_and_goal",
+        "observation": "The development audit found differences between terminal predictions and trajectory outcome labels.",
+        "guidance": "Use one directly visible physical relation per final question. Keep arm support, grip technique, and intermediate order as separate process questions. Unknown visual evidence alone cannot establish failure."
+      }
+    ],
+    "stack_three_color_cubes_ep1": [
+      {
+        "id": "budget_pressure",
+        "observation": "Earlier process candidates exhausted the review budget in some runs.",
+        "guidance": "Prioritize independently observable high-impact transitions. Avoid redundant questions that fire on routine motion and reserve capacity for the later outcome check."
+      },
+      {
+        "id": "separate_procedure_and_goal",
+        "observation": "The development audit found differences between terminal predictions and trajectory outcome labels.",
+        "guidance": "Use one directly visible physical relation per final question. Keep arm support, grip technique, and intermediate order as separate process questions. Unknown visual evidence alone cannot establish failure."
+      },
+      {
+        "id": "boundary_recheck",
+        "observation": "Previous process reviews reached a candidate boundary but could not confirm the attempt.",
+        "guidance": "Ask a separate question that establishes the attempt occurred, regardless of success. Use before/after views from the actual stage and defer if either state is hidden."
+      }
+    ]
+  }
+}

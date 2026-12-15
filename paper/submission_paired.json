@@ -1,0 +1,74 @@
+{
+  "fixed_to_dynamic": {
+    "terminal": {
+      "new_only": 132,
+      "old_only": 7,
+      "p_exact": 5.166045778807018e-31
+    },
+    "early_failure": {
+      "new_only": 8,
+      "old_only": 24,
+      "p_exact": 0.0070003666914999485
+    },
+    "early_success": {
+      "new_only": 6,
+      "old_only": 29,
+      "p_exact": 0.0001168418675661087
+    },
+    "same_predictions": 97
+  },
+  "paper60-locked-curated": {
+    "terminal": {
+      "new_only": 0,
+      "old_only": 0,
+      "p_exact": 1
+    },
+    "early_failure": {
+      "new_only": 2,
+      "old_only": 1,
+      "p_exact": 1
+    },
+    "early_success": {
+      "new_only": 5,
+      "old_only": 2,
+      "p_exact": 0.453125
+    },
+    "same_predictions": 60
+  },
+  "paper60-locked-history": {
+    "terminal": {
+      "new_only": 0,
+      "old_only": 0,
+      "p_exact": 1
+    },
+    "early_failure": {
+      "new_only": 4,
+      "old_only": 1,
+      "p_exact": 0.375
+    },
+    "early_success": {
+      "new_only": 4,
+      "old_only": 2,
+      "p_exact": 0.6875
+    },
+    "same_predictions": 60
+  },
+  "paper60-locked-balanced": {
+    "terminal": {
+      "new_only": 0,
+      "old_only": 0,
+      "p_exact": 1
+    },
+    "early_failure": {
+      "new_only": 5,
+      "old_only": 1,
+      "p_exact": 0.21875
+    },
+    "early_success": {
+      "new_only": 6,
+      "old_only": 1,
+      "p_exact": 0.125
+    },
+    "same_predictions": 60
+  }
+}

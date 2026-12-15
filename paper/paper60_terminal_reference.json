@@ -1,0 +1,164 @@
+{
+  "stack_three_color_cubes_ep1": {
+    "instruction": "Use the left arm to stack the green cube on top of the blue cube. Subsequently, use the right arm to place the red cube on top of the green one to complete the three-layer structure.",
+    "rules": [
+      {
+        "id": "reference_release",
+        "stage": "放置",
+        "arm": "right",
+        "trigger": "GRIPPER_OPEN",
+        "requires": "NONE",
+        "delay_ms": 400,
+        "evidence": "RELEASE",
+        "fault": "FAILED_ACTION",
+        "applicability": "Did the gripper attempt to release the task object?",
+        "question": "Did the object reach the intended location?",
+        "verification": "Did it remain there as the gripper moved away?",
+        "recovery": {
+          "high": "检查落位",
+          "low": "复核落位后再试",
+          "verify": "物体留在目标区域"
+        }
+      },
+      {
+        "id": "green_on_blue",
+        "stage": "绿块在蓝块上",
+        "arm": "left",
+        "evidence": "CURRENT",
+        "question": "Is the green cube resting on top of the blue cube?",
+        "trigger": "END",
+        "requires": "NONE",
+        "delay_ms": 0,
+        "fault": "NONE",
+        "applicability": "",
+        "verification": "",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        }
+      },
+      {
+        "id": "red_on_green",
+        "stage": "红块在绿块上",
+        "arm": "right",
+        "evidence": "CURRENT",
+        "question": "Is the red cube resting on top of the green cube?",
+        "trigger": "END",
+        "requires": "NONE",
+        "delay_ms": 0,
+        "fault": "NONE",
+        "applicability": "",
+        "verification": "",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        }
+      }
+    ],
+    "plan_id": "2be5d565a823513fa5d598c23f09868b180a19349759e5a62ad341d9f64af1fa"
+  },
+  "pull_bottom_drawer_put_can_ep1": {
+    "instruction": "Use the left arm to pull the bottom drawer open, then use the right arm to place the can on the table into the drawer, and finally close the drawer with the left arm.",
+    "rules": [
+      {
+        "id": "reference_release",
+        "stage": "放置",
+        "arm": "right",
+        "trigger": "GRIPPER_OPEN",
+        "requires": "NONE",
+        "delay_ms": 400,
+        "evidence": "RELEASE",
+        "fault": "FAILED_ACTION",
+        "applicability": "Did the gripper attempt to release the task object?",
+        "question": "Did the object reach the intended location?",
+        "verification": "Did it remain there as the gripper moved away?",
+        "recovery": {
+          "high": "检查落位",
+          "low": "复核落位后再试",
+          "verify": "物体留在目标区域"
+        }
+      },
+      {
+        "id": "drawer_closed",
+        "stage": "抽屉关闭",
+        "arm": "left",
+        "evidence": "CURRENT",
+        "question": "Is the bottom wooden drawer fully closed?",
+        "trigger": "END",
+        "requires": "NONE",
+        "delay_ms": 0,
+        "fault": "NONE",
+        "applicability": "",
+        "verification": "",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        }
+      },
+      {
+        "id": "can_in_drawer",
+        "stage": "罐子在抽屉内",
+        "arm": "right",
+        "evidence": "TIMELINE",
+        "question": "In a clear view with the bottom drawer open, is the food tin resting inside the drawer cavity?",
+        "trigger": "END",
+        "requires": "NONE",
+        "delay_ms": 0,
+        "fault": "NONE",
+        "applicability": "",
+        "verification": "",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        }
+      }
+    ],
+    "plan_id": "c8fd4d1a6a8595ace89cf7a25b8c3c0458ad94a76e9d8e254645dff2ce406d47"
+  },
+  "pour_water_transparent_cup_ep1": {
+    "instruction": "Use the right arm to grasp the handle of the pink cup and pour the colored water into the transparent cup.",
+    "rules": [
+      {
+        "id": "reference_release",
+        "stage": "放置",
+        "arm": "right",
+        "trigger": "GRIPPER_OPEN",
+        "requires": "NONE",
+        "delay_ms": 400,
+        "evidence": "RELEASE",
+        "fault": "FAILED_ACTION",
+        "applicability": "Did the gripper attempt to release the task object?",
+        "question": "Did the object reach the intended location?",
+        "verification": "Did it remain there as the gripper moved away?",
+        "recovery": {
+          "high": "检查落位",
+          "low": "复核落位后再试",
+          "verify": "物体留在目标区域"
+        }
+      },
+      {
+        "id": "water_in_receiver",
+        "stage": "透明杯中有水",
+        "arm": "right",
+        "evidence": "CURRENT",
+        "question": "Is there colored liquid inside the transparent receiving cup?",
+        "trigger": "END",
+        "requires": "NONE",
+        "delay_ms": 0,
+        "fault": "NONE",
+        "applicability": "",
+        "verification": "",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        }
+      }
+    ],
+    "plan_id": "fadd8e8be7c85b92ae2d100d110722ec378624538f95c99e6ff7a77e953490fa"
+  }
+}

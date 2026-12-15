@@ -1,0 +1,107 @@
+{
+  "pick_plate_from_drawer_put_pink_cube_ep1": {
+    "cache_key": "8dc5c066c8d83dab089eb36fa07871f5c7926d8a989fe91b34a991df007ac87d",
+    "plan_id": "9e548ab298e8a6429fbac48679317780d04f750a277fbd185fc6c0b44be3e77c",
+    "model": "gpt-6.2-sol",
+    "api": "responses",
+    "instruction": "Use the right arm to place the pink block on the drawer onto the table, and use the left arm to place the blue block onto the pink block.",
+    "experience_ids": [
+      "close_then_lift",
+      "covered_destination",
+      "identity_before_relation"
+    ],
+    "generation_attempts": 1,
+    "rules": [
+      {
+        "applicability": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "arm": "right",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "id": "pink_grasp",
+        "question": "Did the pink block rise off the drawer with the right jaws?",
+        "recovery": {
+          "high": "重新抓取抽屉上的粉色块",
+          "low": "确认粉色块仍在抽屉上后，对准块的两侧，夹合后缓慢抬起。",
+          "verify": "确认粉色块随右夹爪离开抽屉。"
+        },
+        "requires": "LIFT",
+        "stage": "右臂抓取粉色块",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "verification": "After the lift, is the pink block visibly held between the raised right jaws?"
+      },
+      {
+        "applicability": "Can you see the right jaws holding the pink block before opening and withdrawing after the release attempt?",
+        "arm": "right",
+        "delay_ms": 450,
+        "evidence": "RELEASE",
+        "fault": "FAILED_ACTION",
+        "id": "pink_release",
+        "question": "After the right jaws withdraw, is the pink block resting on the tabletop?",
+        "recovery": {
+          "high": "将粉色块放稳在桌面上",
+          "low": "确认粉色块的位置后重新夹取，移到空桌面上方，降低后松开。",
+          "verify": "确认右夹爪退开后，粉色块留在桌面上。"
+        },
+        "requires": "NONE",
+        "stage": "右臂放置粉色块",
+        "trigger": "GRIPPER_OPEN",
+        "verification": "Is the pink block stationary on the tabletop as the open right jaws move clear?"
+      },
+      {
+        "applicability": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?",
+        "arm": "left",
+        "delay_ms": 320,
+        "evidence": "ATTEMPT",
+        "fault": "MISSED_GRASP",
+        "id": "blue_grasp",
+        "question": "Did the blue block rise from its starting surface with the left jaws?",
+        "recovery": {
+          "high": "重新抓取蓝色块",
+          "low": "确认蓝色块的位置后，对准块的两侧，夹合后缓慢抬起。",
+          "verify": "确认蓝色块随左夹爪离开原来的支撑面。"
+        },
+        "requires": "LIFT",
+        "stage": "左臂抓取蓝色块",
+        "trigger": "LIFT_AFTER_CLOSE",
+        "verification": "After the lift, is the blue block visibly held between the raised left jaws?"
+      },
+      {
+        "applicability": "",
+        "arm": "left",
+        "delay_ms": 0,
+        "evidence": "CURRENT",
+        "fault": "NONE",
+        "id": "blue_on_pink",
+        "question": "Is the blue block resting on top of the pink block?",
+        "recovery": {
+          "high": "",
+          "low": "",
+          "verify": ""
+        },
+        "requires": "NONE",
+        "stage": "蓝色块最终位置",
+        "trigger": "END",
+        "verification": ""
+      }
+    ],
+    "history_ids": [
+      "separate_procedure_and_goal"
+    ],
+    "prior_version": "stage-evidence-v1",
+    "runtime_adjustments": [
+      {
+        "rule_id": "pink_grasp",
+        "field": "applicability",
+        "generated": "Can you see the pink block on the drawer just before the right jaws close at it, and the jaws after they rise away, even if they are empty?",
+        "executed": "Do the chronological views show the right jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      },
+      {
+        "rule_id": "blue_grasp",
+        "field": "applicability",
+        "generated": "Can you see the blue block just before the left jaws close at it, and the jaws after they rise away, even if they are empty?",
+        "executed": "Do the chronological views show the left jaws attempting to close near the task target and then withdrawing upward, even if they withdrew empty?"
+      }
+    ]
+  }
+}

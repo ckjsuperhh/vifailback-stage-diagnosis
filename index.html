@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>机器人流式诊断 Demo</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.6 Inter, "Microsoft YaHei", sans-serif; color: #192739; background: #eef2f7; }
+    body { max-width: 1050px; margin: 0 auto; padding: 32px 24px; }
+    h1 { font-size: clamp(25px, 5vw, 34px); margin: 0 0 12px; }
+    h2 { font-size: 18px; margin: 0 0 8px; }
+    p { margin: 0 0 12px; }
+    a { color: #164c7b; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 24px; }
+    main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    article { padding: 16px; border: 1px solid #d9e2ed; border-radius: 12px; background: white; }
+    video { display: block; width: 100%; aspect-ratio: 4/3; background: #192739; border-radius: 6px; }
+    @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>ViFailback 真实轨迹回放</h1>
+  <p>在逐帧诊断页面按任务选择轨迹，对照相机画面、夹爪反馈、历史记录与报警。下方是试管放上架任务的两段示例视频。</p>
+  <nav aria-label="演示与结果">
+    <a href="output/vifailback-streaming/index.html"><strong>打开 160 条轨迹流式评测</strong></a>
+    <a href="output/vifailback-balanced/index.html">打开固定五帧基线</a>
+    <a href="output/vifailback-vlm-phase/replay.html"><strong>打开 Qwen 抓取阶段证据回放</strong></a>
+    <a href="output/vifailback-vlm-structured/replay.html">打开上一版结构化证据回放</a>
+    <a href="output/vifailback-vlm/replay.html">打开原始 Qwen 模型复核回放</a>
+    <a href="output/vifailback/replay.html"><strong>打开 ViFailback 逐帧诊断</strong></a>
+    <a href="output/replay.html">打开合成轨迹交互演示</a>
+    <a href="output/vifailback/summary.json">查看本次试跑结果</a>
+  </nav>
+  <main>
+    <article>
+      <h2>正常轨迹 · episode_0</h2>
+      <p>官方标注无失败 · 236 帧 · 25 FPS</p>
+      <video controls preload="metadata" playsinline aria-label="正常试管抓放轨迹">
+        <source src="data/vifailback/episode_0_cam_high.webm" type="video/webm">
+      </video>
+      <a href="data/vifailback/episode_0_cam_high.webm">单独打开视频</a>
+    </article>
+    <article>
+      <h2>失败轨迹 · episode_6</h2>
+      <p>官方标注为夹爪状态失败 · 96 帧 · 25 FPS</p>
+      <video controls preload="metadata" playsinline aria-label="夹爪状态失败轨迹">
+        <source src="data/vifailback/episode_6_cam_high.webm" type="video/webm">
+      </video>
+      <a href="data/vifailback/episode_6_cam_high.webm">单独打开视频</a>
+    </article>
+  </main>
+</body>
+</html>
