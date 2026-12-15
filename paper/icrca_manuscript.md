@@ -1,109 +1,193 @@
 # Phase-Aware Diagnosis of Robotic Manipulation with Executable Visual Checkpoints
 
-中文题目：基于可执行视觉检查点的机器人操作阶段诊断
-
-## 投稿定位
-
-主线采用**阶段感知的机器人操作诊断**。给定任务指令、单目录像和控制器信号，规划器生成何时检查、检查什么以及用哪几帧作证。视觉模型判断可观察的物理条件，系统分别记录过程报警和最终诊断。论文用因果回放评估这一系统，并用抽屉叠块研究早期证据被遮挡的问题。历史检索是辅助模块及消融问题，恢复建议作为界面输出展示。
+**[TO COMPLETE — Author names, affiliations, and corresponding-author details. Apply the venue's anonymity requirements before submission.]**
 
 ## Abstract
 
-Robot manipulation failures are difficult to diagnose when later actions obscure evidence of earlier subtasks. We present a phase-aware diagnosis system that compiles natural-language task instructions into executable visual checkpoints. Each checkpoint specifies a trigger, a visual question, and a selection of evidence frames. A compact vision-language model evaluates the checkpoints using observations available at the time, while the system reports process alerts separately from final verdicts. On 250 ViFailBack trajectories covering five tasks, the checkpoint system classified 209 trajectories correctly, compared with 84 for a fixed monitoring pipeline using the same vision-language model. Under matched terminal-only readout, the respective counts were 209 and 69. The systems also differ in their visual questions and scheduling, so this comparison measures the full pipeline. In a 50-trajectory drawer-and-stacking study, retaining visible placement evidence from an earlier phase while fixing the later stacking question improved final diagnosis from 28 to 45 correct verdicts. The frozen configuration detected 83 of 90 additional failures from the same task. A separate memory ablation on 60 additional trajectories from three previously studied task families produced identical terminal verdicts across four conditions, while process alert rates varied. We discuss how evidence timing, wording, and alert verification constrain causal replay.
+Later actions in a manipulation task can obscure evidence needed to verify earlier steps. We present a phase-aware diagnosis system that uses a language model to convert a task instruction into executable visual checkpoints. Each checkpoint specifies an event, a question about a physical condition, and a set of evidence frames. A quantized Qwen3-VL-4B model evaluates each checkpoint using observations available at the time of review. The system reports process alerts separately from final task outcomes. On 250 ViFailBack trajectories spanning five tasks, the checkpoint system correctly classified 209 trajectories, compared with 84 for a fixed monitoring pipeline using the same visual model. Using terminal verdicts alone for both systems yielded 209 and 69 correct classifications, respectively. In a 50-trajectory drawer-and-stacking study, checking the lower block's placement before occlusion while retaining the original terminal stacking question increased correct classifications from 28 to 45. The frozen configuration detected 83 of 90 additional failures from the same task. In a separate 60-trajectory ablation, four ways of supplying planning memory produced identical terminal verdicts, while the frequency of process alerts varied. The results characterize where phase-specific evidence aids final diagnosis and where earlier failure localization remains difficult.
+
+**Keywords** — Robotic manipulation, failure diagnosis, visual checkpoints, vision-language models, causal replay
 
 ## 1. Introduction
 
-第一段用轨迹 3253 引出问题。右爪放下粉块时，可直接观察粉块是否离开抽屉。左爪叠蓝块后，粉块与桌面的空间关系更难从末帧确认。模型仍应判断最终是否叠好，因此需要在各事实可见的时间分别取证。
+In a tabletop manipulation task, a robot may have to move a pink block from a drawer to the table and then stack a blue block on top. The camera can show the pink block's landing area after the first release. Once the second block is in place, it can be harder to judge the relation between the pink block and the table. A model that first asks about both conditions at the end of the trajectory may miss information that was visible earlier. Conversely, a gripper approaching an object provides little evidence of a failed grasp while the robot is still aligning. These examples motivate a monitor that aligns each question with the phase in which the relevant evidence can be observed.
 
-第二段定义研究对象。系统输入视频流、夹爪和运动信号，以及自然语言任务。输出任意时刻的过程报警和结束时的最终目标判定。两种输出服务于不同问题。前者定位可观察的异常尝试，后者判断任务最终有没有达到目标，中途纠正的轨迹可能两者同时成立。
+We study diagnosis of recorded robot manipulation using a natural-language instruction, a single camera stream, and available controller signals. A language model generates checkpoints before a task is replayed. During replay, controller and visual events determine when to check a condition, and a small vision-language model answers using selected frames. An alert records a suspected procedure failure that passed visual verification. The final verdict evaluates the requested physical outcome. A trajectory can contain a verified failed attempt and still finish successfully after a retry.
 
-贡献可写为三项。
-
-1. 把任务指令转成可验证的阶段检查点，明确触发条件、证据选择和视觉问答接口。
-2. 在事件触发的回放中保留此前确认的落位证据，使需要分别观察的物理条件能够共同进入最终判定。
-3. 在 ViFailBack 上报告系统级配对对照、阶段证据实验和历史消融，并分别给出最终判定和过程报警的结果。
+We investigate three questions. **RQ1** asks how the complete checkpoint pipeline compares with the project's fixed monitoring pipeline on the same trajectories. **RQ2** asks whether a stage check can supply evidence for a final goal whose earlier condition may be obscured. **RQ3** asks how curated lessons and summaries of development logs affect the behavior of generated checks under fixed terminal rules. Our contributions are an executable checkpoint interface, an event-triggered replay implementation that can retain stage evidence for terminal acceptance, and a paired evaluation that reports terminal outcomes and process alerts separately.
 
 ## 2. Related Work
 
-按执行中监测、计划断言与视觉提问、机器人失败诊断数据集三段组织。DoReMi 是周期约束监测的近邻，RePLan 和 ProgPrompt 适合解释任务计划如何连接视觉核验，ViFailBack 放在数据和失败反馈背景中。外部方法现阶段用于定位工作，实验表中列当前项目的固定流程。选题说明保留了更完整的基线接入设计。[DoReMi](https://arxiv.org/abs/2307.00329) · [RePLan](https://arxiv.org/abs/2401.04157) · [ProgPrompt](https://arxiv.org/abs/2209.11302) · [ViFailBack](https://github.com/x1nyuzhou/ViFailback)
+**Execution monitoring and replanning.** DoReMi uses a language model to produce execution constraints and a vision-language model to check for constraint violations during execution [1]. RePLan uses visual grounding to adapt behavior when the initial plan fails to achieve the intended goal [2]. These methods motivate checking intermediate physical conditions. Our experiments focus on event-triggered selection and retention of visual evidence during replay. A matched-budget periodic implementation is a separate comparison for future evaluation.
+
+**Structured task plans.** ProgPrompt uses program-like descriptions of actions and objects to guide language models toward situated task plans [3]. Our planner generates monitoring rules that a replay engine can validate against an event and evidence catalogue. Checks ask about observable physical conditions such as whether an object rose with the jaws or remained at a destination after release.
+
+**Failure diagnosis from robot observations.** ViFailBack introduces real-world manipulation trajectories, a visual question-answering benchmark, and text and visual correction guidance [4]. We use its trajectories and official outcome labels to evaluate a separate replay task. Scores in this paper measure trajectory verdicts under our selected splits. The original ViFailBack-Bench evaluates a different set of question-answering tasks.
 
 ## 3. Method
 
-### 3.1 生成可执行检查点
+### 3.1 Problem formulation
 
-任务开始前生成并缓存一份计划。每条规则包含工作臂、触发事件、先决条件、等待时间、证据类型、主问题、尝试是否发生的核验问题、独立复核问题和恢复建议。运行时先校验规则结构和事件约束。五任务实验的规划端记录为 API 模型标识 gpt-6.2-sol，60 条历史消融使用本地 Qwen3-VL-4B 规划。模型标识按运行记录报告。
+A trajectory consists of a task instruction \(u\) and observations \(o_0,\ldots,o_T\). Each observation contains a camera frame and the available gripper and motion signals. At frame \(t\), the monitor may issue a process alert using observations through \(t\). At the end, it produces a verdict in \(\{\text{success},\text{failure},\text{uncertain}\}\). Service failures are logged separately as execution errors. Outcome labels are used to score replay outputs. Development labels can contribute to aggregate planning lessons through the history importer.
 
-### 3.2 按事件选取当时可用的证据
+### 3.2 Checkpoint generation
 
-夹爪打开、闭合后抬升、运动趋稳等信号用于决定何时发问。证据包括当前帧、动作前参照和动作结果帧。视觉端统一采用 Qwen3-VL-4B-Instruct，Q4_K_M 权重和 Q8_0 视觉投影。答案为 YES、NO 或 UNKNOWN。过程问题答 NO 后，预算允许时再确认尝试确实发生且独立复核仍为 NO，才触发报警。动态组每条轨迹最多执行 6 次过程视觉调用，终点检查另计。
+Given \(u\), the supported event catalogue, and optional planning experience, the planner produces a task-level JSON plan that can be cached across episodes. Each checkpoint defines an arm, a trigger, an optional prerequisite, a delay, and an evidence-selection rule. It also provides a primary question about the expected condition, a question that checks whether the attempt occurred, a second question about the result, and a recovery suggestion. The planner's questions are written so that YES establishes the expected condition. The runtime maps permissible trigger and evidence combinations to the available observations and validates the resulting plan before execution. For example, a missed-grasp check uses a close-and-lift event and asks whether the target rose with the gripper.
 
-### 3.3 阶段证据与最终验收
+### 3.3 Event-triggered visual review
 
-抽屉叠块的阶段验收配置在右爪释放后确认粉块落位，保留该检查的证据，最终再检查蓝块是否叠在粉块上。两项都通过才判成功，明确反证判失败，关键证据缺失保留未知。实验通过选定一条释放规则启用阶段验收，其他任务是否自动选出有效阶段条件留给后续验证。
+The replay loop detects candidate events such as motion onset, lift after closing, jaw opening, and settled motion. These events select a review time. The model evaluates the physical outcome from camera evidence. For a check delayed after event time \(t_e\), the evidence uses only frames available when the delay expires. Depending on the rule, the input can contain a pre-action reference, an event frame, and a later view after the action. The timeline memory retains the initial frame and up to three recent event anchors. Process frames are resized to 320 × 240. Terminal reviews decode the selected frames at the source resolution.
 
-### 3.4 历史用于计划生成
+The visual model answers YES, NO, or UNKNOWN. A candidate process alert begins with a NO to the primary question. When the remaining budget permits, the system asks whether the relevant attempt or boundary was observed and checks the outcome with a second question. An alert is issued when the attempt is confirmed and the second answer also contradicts success. A hidden outcome, an unfinished review window, or insufficient evidence can leave a check unresolved. For the dynamic configurations evaluated here, the process budget is six visual calls per trajectory, including confirmation. Terminal checks have a separate budget determined by the plan.
 
-先验库存储常见的观测错误、适用场景和提问建议。开发日志提取候选边界未确认、窗口不足、调用预算不足等统计信号。平衡检索按轨迹去重、按任务族归一化。应在图中画开规划前的跨轨迹历史和执行中的当前轨迹证据，其作用和评测条件不同。
+### 3.4 Carrying stage evidence into the final verdict
 
-## 4. Experimental Setup
+A task may require several physical conditions that are easiest to verify at different times. For the drawer-and-stacking study, we designated one generated release checkpoint as a goal condition. After the right gripper opens following a candidate lift, the checkpoint asks whether the pink block rests on the tabletop outside the drawer. The system retains the most recent candidate placement review. A later candidate placement supersedes the earlier record, and unavailable evidence leaves the placement condition unresolved. A distinct terminal check asks whether the blue block rests on the pink block. The combined verdict is success when both checks pass, failure when either condition is contradicted, and uncertain when a required result remains unresolved and no condition is contradicted. This configuration was selected for the drawer-and-stacking task. Automatic selection of persistent stage conditions across tasks remains to be evaluated.
 
-| 实验 | 数据 | 控制与范围 |
+~~~mermaid
+flowchart LR
+    I["Task instruction and event catalogue"] --> P["Language-model planner"]
+    H["Optional development history"] --> P
+    P --> C["Validated checkpoints"]
+    O["Camera stream and controller signals"] --> E["Event detection and evidence selection"]
+    C --> E
+    E --> V["Visual question answering"]
+    V --> A["Verified process alerts"]
+    V --> S["Retained release evidence"]
+    V --> T["Terminal checks"]
+    S --> T
+    T --> G["Final trajectory verdict"]
+~~~
+
+**Figure 1.** Planning uses task-level inputs and optional development history. During execution, each checkpoint uses the available observations. Retained placement evidence can contribute to the terminal verdict.
+
+### 3.5 Planning memory
+
+We use two forms of memory. The curated library contains 10 lessons covering issues such as insufficient lift evidence, object identity, release before occlusion, and continued gripper contact. A lexical relevance score selects up to three curated lessons for a task instruction. The second source is aggregate evidence from development logs. The importer records review outcomes and trace events. It uses recurrent signals such as unclear action boundaries, incomplete windows and exhausted budgets to select up to three predefined lessons for the planner. The balanced variant deduplicates episodes and normalizes the contribution of each task family. The history conditions in the evaluation draw from separate development logs. Runtime evidence for a current trajectory is collected independently of this planning memory.
+
+## 4. Experimental Protocol
+
+### 4.1 Data and splits
+
+We use the LeRobot release of ViFailBack at revision `619791b94f61667333fe179d471051e0bca0e06f` with the high camera and controller records at 25 frames per second. The split manifests identify the original episodes, video paths and state files.
+
+| Evaluation | Composition | Use |
 |---|---|---|
-| 系统对照 | 五任务共 250 条，每任务 25 成功、25 失败 | 同一视觉模型、同一轨迹。调度、视觉问题、证据和最终判定策略有变化 |
-| 阶段证据 | 抽屉叠块原 50 条 | 新版本提前确认粉块落位，锁定原蓝块终点问题。过程规则也有差异 |
-| 冻结后复跑 | 同任务新增 90 条失败轨迹 | 只评估同任务失败召回 |
-| 历史消融 | 三个已有任务族共 60 条新轨迹，各 10 成功、10 失败 | 同一规划与视觉模型、同一终点问题、同一过程预算。评测轨迹与历史日志无交集 |
-| 错误分析 | 抽屉叠块全量 140 条，含上述 50＋90 | 开发集配对复核，复用已有答案并针对性补问。样本与前两行抽屉实验重叠 |
+| Five-task comparison | 250 trajectories, 25 successes and 25 failures per task | System-level comparison |
+| Drawer-and-stacking development cohort | 50 trajectories, 25 successes and 25 failures, drawn from the 250 above | Stage-evidence case study |
+| Frozen drawer-and-stacking follow-up | 90 additional failure trajectories, in batches of 25 and 65 | Same-task failure recall |
+| Drawer-and-stacking audit | The same 50 and 90 trajectories combined | Paired diagnostic analysis using stored answers and supplemental checks |
+| Planning-memory ablation | 60 additional trajectories from three previously studied task families, 10 successes and 10 failures per family | Paired memory ablation |
 
-主要指标为全样本准确率、失败召回率、成功轨迹误判为失败比例和覆盖率。UNKNOWN 计入总样本并单独报告。早于末帧的首次报警按轨迹标签分别计数。一次失败轨迹上的报警可能指向其他动作，成功轨迹也可能经历自我纠正，因此这两类计数应与事件级正确率分开。
+The five tasks involve transferring a marker to a plate, opening a rice cooker and placing a spoon inside, moving and stacking two blocks, transferring a Pepsi can to a plate, and transferring a cube to a basket. The three memory-ablation families involve stacking three colored cubes, placing a can in a bottom drawer, and pouring colored water into a transparent cup. The 60 evaluation episodes do not occur in the imported history logs. The drawer audit reuses earlier samples. It is a secondary analysis rather than an independent accuracy estimate.
+
+### 4.2 Systems and controls
+
+The fixed pipeline uses a generic process review prompt with a separate terminal criterion and can let a confirmed process alarm override the terminal verdict. The dynamic pipeline uses generated questions, event-specific evidence and terminal criteria. Its original trajectory verdict is the terminal output. Both use Qwen3-VL-4B-Instruct [5], with Q4_K_M weights and a Q8_0 multimodal projector. The five-task planner ran through a Responses-compatible API under the recorded model identifier `gpt-6.2-sol`. The 60-trajectory ablation used local Qwen3-VL-4B for planning and kept the terminal questions, visual backend and process budget fixed across conditions. The visual decoding setup uses temperature zero and a constrained answer grammar. Archived rules allow replay without regenerating API plans.
+
+**[TO COMPLETE — Record exact llama.cpp build and execution hardware used for each reported run if required by the venue.]**
+
+### 4.3 Metrics
+
+Accuracy is the number of correct verdicts divided by all labeled trajectories. Failure recall counts trajectories labeled as failures that receive a failure verdict. The success-to-failure error rate measures incorrect failure verdicts on labeled successes. Coverage is the fraction that receive a success or failure verdict. Uncertain verdicts remain in the denominator of accuracy and count as missed detections when the trajectory is a failure. For process alerts, we count trajectories whose first alert occurs before the final frame, separately by outcome label. Establishing whether a particular alert matched a valid failed attempt requires event-level annotation.
 
 ## 5. Results
 
-### 5.1 五任务主结果
+### 5.1 RQ1 — Five-task system comparison
 
-| 最终判定口径 | 固定流程 | 动态检查点 |
+| Method | Accuracy | Failure recall | Successes judged failures | Coverage | Uncertain | Early alerts on failures / successes | Visual calls |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Fixed pipeline | 84/250 (33.6%) | 66/125 | 82/125 | 72.0% | 70 | 27 / 31 | 1,342 |
+| Dynamic checkpoints | 209/250 (83.6%) | 119/125 | 32/125 | 98.4% | 4 | 11 / 8 | 1,483 |
+
+**Table 1.** Results under the original verdict policy of each pipeline on the same 250 trajectories. Each alert count has a denominator of 125. Visual calls are measured across the cohort, including terminal checks.
+
+| Task | Fixed | Dynamic |
 |---|---:|---:|
-| 各自原始口径 | 84/250（33.6%） | 209/250（83.6%） |
-| 两组仅采用终点输出 | 69/250（27.6%） | 209/250（83.6%） |
-| 两组均让已确认的过程报警覆盖终点输出 | 84/250（33.6%） | 206/250（82.4%） |
+| Marker transfer to plate | 16/50 | 48/50 |
+| Rice cooker and spoon | 25/50 | 47/50 |
+| Drawer and two-block stacking | 4/50 | 28/50 |
+| Pepsi can transfer to plate | 23/50 | 46/50 |
+| Cube transfer to basket | 16/50 | 40/50 |
 
-后两行根据原日志重新评分。原始口径下，失败检出 66/125 → 119/125，成功误判失败 82/125 → 32/125，不确定 70 → 4，视觉调用 1342 → 1483。失败轨迹中的中途报警从 27/125 降为 11/125，成功轨迹从 31/125 降为 8/125。最终诊断改善伴随着更少的中途报警，图表应同时呈现这两个方向。
+**Table 2.** Correct verdicts per task. The initial drawer-and-stacking run is used here, so the later stage experiment does not replace any main-table result.
 
-### 5.2 何时观察决定哪些证据可用
+Under the original readouts, 132 trajectories changed from incorrect to correct and seven changed from correct to incorrect. We rescored the recorded answers with the same policy for both systems. With terminal outputs alone, the fixed and dynamic pipelines classified 69 and 209 trajectories correctly. When a recorded confirmed process alert overrode the terminal output for both, the counts were 84 and 206. These paired rescoring analyses account for the verdict policy. The systems also differ in questions, evidence selection and scheduling, which makes the result a full-pipeline comparison. The dynamic pipeline issued fewer preterminal alerts on both labeled successes and labeled failures. Final diagnosis and early localization therefore warrant separate evaluations.
 
-原 50 条的判对数从 28 提升到 45。案例 3253 在第 122 帧用第 53、102、122 帧确认落位，第 356 帧确认叠放。冻结后同任务新增失败轨迹检出 83/90（92.2%）。两条新增先验在 140 条配对开发复核中把判对数从 128 提升到 135，合计找回 7 条失败。其作用是识别仍位于源区域的整叠积木和看似叠好、实际仍被夹住的顶块。改写整套问题的探索运行只有 2/50 判对、48 条不确定，可写为措辞敏感性的反例。
+### 5.2 RQ2 — Stage evidence before occlusion
 
-### 5.3 历史消融
+| Configuration and cohort | Correct verdicts | Failure detections | Uncertain |
+|---|---:|---:|---:|
+| Original configuration, 50 development trajectories | 28/50 | 25/25 | 0 |
+| Stage placement plus original stacking question, same 50 | 45/50 | 25/25 | 4 |
+| Frozen stage configuration, 25 new failure trajectories | 23/25 | 23/25 | 2 |
+| Frozen stage configuration, 65 additional failure trajectories | 60/65 | 60/65 | 4 |
 
-| 规划记忆 | 最终判对 | 中途报警的失败轨迹 | 中途报警的成功轨迹 | 视觉调用 |
+**Table 3.** End-to-end replay results for drawer and two-block stacking. The stage variant also uses revised process rules. The last two rows contain only failures.
+
+In the original cohort, 22 of 25 labeled successes received a failure verdict. The stage configuration accepted 20 of 25, rejected one and left four uncertain. In episode 3253, the opening event was registered at frame 108 and placement was reviewed at frame 122 using frames 53, 102 and 122. The model later returned YES to the stacking question at frame 356. Both pieces of evidence contributed to the successful final verdict. A separate exploratory planner run that also changed the stacking question yielded 2/50 correct and 48 uncertain verdicts. The stage result should therefore be interpreted alongside the sensitivity to question wording.
+
+After freezing the stage configuration, we detected 83 of 90 additional failures (92.2%). Six were uncertain and one was judged successful. In a subsequent paired development audit over all 140 drawer-and-stacking trajectories, we retained the previous answers and queried two additional conditions when applicable. Comparing the beginning and end of the episode located six missed failures where the earlier placement was unresolved. Asking whether the blue block was still visibly held caught one additional miss. The audit increased correct verdicts from 128 to 135 and left the 25 successful trajectories' verdicts unchanged. These supplemental checks were selected from the observed errors.
+
+![Four evidence frames from ViFailBack episode 3253](figures/episode-3253-evidence.jpg)
+
+**Figure 2.** Episode 3253 in ViFailBack. In A, the pink block starts on the drawer. In B, the right gripper carries the block to the table. In C, the gripper has opened and the pink block rests separately on the tabletop. The placement check uses A–C. The terminal check uses D to evaluate the blue-on-pink relation.
+
+### 5.3 RQ3 — Planning memory
+
+| Planner input | Correct verdicts | Early alerts on failures | Early alerts on successes | Visual calls |
 |---|---:|---:|---:|---:|
-| 无记忆 | 40/60 | 1/30 | 2/30 | 368 |
-| 仅人工先验 | 40/60 | 2/30 | 5/30 | 333 |
-| 人工先验与原始历史检索 | 40/60 | 4/30 | 4/30 | 388 |
-| 人工先验与平衡历史检索 | 40/60 | 5/30 | 7/30 | 391 |
+| No memory | 40/60 | 1/30 | 2/30 | 368 |
+| Curated lessons | 40/60 | 2/30 | 5/30 | 333 |
+| Curated lessons and original log retrieval | 40/60 | 4/30 | 4/30 | 388 |
+| Curated lessons and balanced log retrieval | 40/60 | 5/30 | 7/30 | 391 |
 
-四组逐条终点结论一致。平衡检索和原始检索给三个任务返回相同的历史条目集合，其中两个任务的排序不同。打开底层抽屉放罐的 10 条成功轨迹均在入屉检查中回答 NO。透明杯倒水的 10 条成功中 8 条被末帧问题判 NO。对代表性放罐轨迹的追踪显示，终点历史通常由初始帧和接近任务结束的几个事件组成，应继续核对是否错过抽屉打开且罐子已释放的窗口。当前历史消融支持报警行为会变化，终点改善及跨任务族迁移仍待评估。
+**Table 4.** Paired memory ablation with shared terminal rules on 60 newly evaluated trajectories from three previously studied task families.
 
-## 6. Discussion 与下一轮改进
+All four conditions produced identical terminal verdicts on every trajectory. Each correctly identified the 30 failures and accepted 10 of 30 successes. The conditions generated different process rules and produced different alert counts. For the three evaluated tasks, balanced and original retrieval selected the same log-derived lessons, with a change in ranking for two tasks. Under the shared terminal rules, the can-in-drawer question returned NO on all 10 successful drawer episodes, and the receiving-cup question returned NO on eight of 10 successful pouring episodes. In inspected drawer examples, the retained timeline relied heavily on late frames. The results expose a limitation of the shared terminal evidence and leave open whether the process changes improve event-level diagnosis.
 
-| 优先级 | 改动 | 如何验证 |
-|---|---|---|
-| P0 | 给目标条件绑定证据出现的阶段。放罐后、合屉前独立验收并保存；倒水对比倾倒前与杯子移开后的接收杯 | 先在开发样本定位失败原因，再冻结措辞，跑未参与调试的轨迹。固定问题做阶段帧与末帧对照。逐条件报告 YES、NO、UNKNOWN 与误报 |
-| P0 | 做等预算调度对照 | 固定规则、视觉模型、帧数上限和判定方式，只替换事件调度与周期调度。在开发集预先设周期，报告实际调用量和样本级配对差异 |
-| P1 | 把报警评到具体事件 | 用官方帧作复核起点，人工标注首次可确认失败帧、对应尝试和是否恢复。报告事件匹配率、检测延迟、每分钟误报和系统墙钟延迟 |
-| P1 | 优化历史检索的适用性 | 为先验标记动作阶段、能观测到的物理事实、可用信号、反例和验证状态。按动作与证据匹配检索。冻结条目后按任务族留出，分别比较无历史、文本匹配、阶段匹配以及等长度无关历史 |
-| P2 | 评估恢复建议 | 先做人评，检查建议是否对应故障和证据、能否执行。闭环恢复成功率需要真实执行任务 |
+## 6. Discussion and Limitations
 
-本文使用已录制真机轨迹的因果回放。回放帧时间不能当作系统墙钟延迟。抽屉阶段记忆是单任务验证，历史消融是已见任务族上的新轨迹。恢复建议尚无闭环执行结果。
+**Evidence selection.** Attaching a question to the stage where its answer is visible can preserve information needed at the end. The drawer-and-stacking study demonstrates the implementation on one task. A controlled comparison should reuse the same physical condition, question, model and frame budget while varying when the images are taken. For placing a can in a drawer, the relevant interval is after the right gripper releases the can and before the left arm closes the drawer. For pouring, comparing the receiving cup before the attempt and after the source cup moves away can make a change in liquid level easier to judge. These variants require held-out replay after the prompts and frame rules are fixed.
+
+**Alert evaluation.** A process alert can refer to an actual failed attempt in an ultimately successful trajectory. Likewise, a failed trajectory can trigger an alert about the wrong phase. A follow-up evaluation should match an alert to an annotated attempt and measure delay from the first frame in which the fault is observable. Causal replay ensures that a check uses frames already observed. The replay frame index and the wall-clock time at which a live system would produce the alert measure different quantities.
+
+**History and generalization.** The current history experiment uses new episodes from familiar task families and observes identical terminal results across conditions. An evaluation of transfer should freeze the library and rule-generation protocol, hold out complete task families, and track whether retrieved lessons match the relevant action, sensor cue and evidence type. Comparing stage-based retrieval with lexical retrieval and an equal-length unrelated-history control would help identify the role of relevance. A larger library should record the counterexamples and validation scope of each lesson.
+
+**Evaluation scope.** The five-task comparison evaluates two complete systems with different questions and evidence schedules. The drawer audit is an analysis of observed errors, and its supplemental checks require independent evaluation. All results use recorded real-robot trajectories. The system can display recovery suggestions, and their quality or impact on robot task completion remains to be measured.
 
 ## 7. Conclusion
 
-本工作建立了一条从任务描述、阶段检查点到因果视觉核验的诊断链路。五任务对照显示最终轨迹诊断改善。抽屉实验展示了保留遮挡前证据的价值。历史检索在固定终点下改变了过程报警，算法的早期定位和跨任务历史迁移需要独立验证。
+Executable visual checkpoints connect natural-language task descriptions to time-specific observations in robot replay. In the five-task comparison, generated checkpoints improved the final verdicts over the project's fixed pipeline. In the drawer-and-stacking study, earlier placement evidence contributed to a final verdict that would otherwise depend on a partially obscured relationship. Planning memory altered process alerts under locked terminal rules while producing the same terminal verdicts. These findings identify evidence timing, question wording, and event-level verification as priorities for further evaluation.
 
-## 图表与写作顺序
+## Data and Code Availability
 
-1. 图 1 画任务指令和历史 → 规划器 → 事件与取帧 → 视觉核验 → 过程报警和最终诊断。
-2. 图 2 用 3253 的释放前、释放后、叠放后三张图标注证据作用及帧号。
-3. 表 1 放五任务总体与分任务结果，正文交代统一判定口径的两行复算。
-4. 表 2 放抽屉阶段实验和冻结后的 90 条，140 条配对复核放错误分析。
-5. 表 3 放四组历史消融，正文并列呈现失败和成功轨迹上的报警。
-6. 投稿前核对会议模板、页数、匿名和代码链接规则。
+The experiments use the ViFailBack LeRobot dataset [6]. The project archives the episode manifests, executable plans, compact development logs and result tables. **[TO COMPLETE — Insert the permitted anonymous or public code link according to the submission rules.]**
+
+**[TO COMPLETE — Acknowledgments, author contributions and disclosure statements if required.]**
+
+## References
+
+[1] Y. Guo, Y.-J. Wang, L. Zha, and J. Chen, “DoReMi: Grounding Language Model by Detecting and Recovering from Plan-Execution Misalignment,” arXiv:2307.00329, 2023. [Paper](https://arxiv.org/abs/2307.00329)
+
+[2] M. Skreta et al., “RePLan: Robotic Replanning with Perception and Language Models,” arXiv:2401.04157, 2024. [Paper](https://arxiv.org/abs/2401.04157)
+
+[3] I. Singh et al., “ProgPrompt: Generating Situated Robot Task Plans using Large Language Models,” arXiv:2209.11302, 2022. [Paper](https://arxiv.org/abs/2209.11302)
+
+[4] X. Zeng et al., “Diagnose, Correct, and Learn from Manipulation Failures via Visual Symbols,” arXiv:2512.02787, 2025. [Paper](https://arxiv.org/abs/2512.02787)
+
+[5] S. Bai et al., “Qwen3-VL Technical Report,” arXiv:2511.21631, 2025. [Paper](https://arxiv.org/abs/2511.21631)
+
+[6] ViFailBack project, “ViFailBack Dataset, LeRobot release.” [Dataset](https://huggingface.co/datasets/sii-rhos-ai/vifailback-dataset-lerobot)
+
+## Draft Appendix — Reserved Results
+
+An em dash marks a result that has no completed evaluation. Remove unused rows and this appendix from the submission version if they remain unfilled.
+
+| Reserved comparison or evidence | Frozen control or required annotation | Results |
+|---|---|---|
+| Event-triggered versus periodic checks | Same visual model, questions, evidence count, verdict policy and review budget | — |
+| Stage frames versus terminal frames | Same condition, question and visual budget, tested on new trajectories | — |
+| Event-level diagnosis and latency | Matched attempt, first observable fault frame, false alerts per minute and wall-clock delay | — |
+| History transfer to unseen task families | Family-disjoint split, frozen lesson library and equal-length unrelated-history control | — |
+| Recovery quality and execution | Human-rated suggestion quality and measured closed-loop recovery success | — |
