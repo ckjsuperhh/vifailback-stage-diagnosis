@@ -1,6 +1,8 @@
 # Phase-Aware Diagnosis of Robotic Manipulation with Executable Visual Checkpoints
 
-**[TO COMPLETE — Author names, affiliations, and corresponding-author details. Apply the venue's anonymity requirements before submission.]**
+**Junyi Li, Kejie Chen, and Yonglu Li**
+
+Shanghai Jiao Tong University
 
 ## Abstract
 
@@ -85,8 +87,6 @@ The five tasks involve transferring a marker to a plate, opening a rice cooker a
 
 The fixed pipeline uses a generic process review prompt with a separate terminal criterion and can let a confirmed process alarm override the terminal verdict. The dynamic pipeline uses generated questions, event-specific evidence and terminal criteria. Its original trajectory verdict is the terminal output. Both use Qwen3-VL-4B-Instruct [5], with Q4_K_M weights and a Q8_0 multimodal projector. The five-task planner ran through a Responses-compatible API under the recorded model identifier `gpt-6.2-sol`. The 60-trajectory ablation used local Qwen3-VL-4B for planning and kept the terminal questions, visual backend and process budget fixed across conditions. The visual decoding setup uses temperature zero and a constrained answer grammar. Archived rules allow replay without regenerating API plans.
 
-**[TO COMPLETE — Record exact llama.cpp build and execution hardware used for each reported run if required by the venue.]**
-
 ### 4.3 Metrics
 
 Accuracy is the number of correct verdicts divided by all labeled trajectories. Failure recall counts trajectories labeled as failures that receive a failure verdict. The success-to-failure error rate measures incorrect failure verdicts on labeled successes. Coverage is the fraction that receive a success or failure verdict. Uncertain verdicts remain in the denominator of accuracy and count as missed detections when the trajectory is a failure. For process alerts, we count trajectories whose first alert occurs before the final frame, separately by outcome label. Establishing whether a particular alert matched a valid failed attempt requires event-level annotation.
@@ -162,9 +162,7 @@ Executable visual checkpoints connect natural-language task descriptions to time
 
 ## Data and Code Availability
 
-The experiments use the ViFailBack LeRobot dataset [6]. The project archives the episode manifests, executable plans, compact development logs and result tables. **[TO COMPLETE — Insert the permitted anonymous or public code link according to the submission rules.]**
-
-**[TO COMPLETE — Acknowledgments, author contributions and disclosure statements if required.]**
+The experiments use the ViFailBack LeRobot dataset [6]. The source code, episode manifests, executable plans, compact development logs, and result tables are available in the public repository. [GitHub](https://github.com/ckjsuperhh/vifailback-stage-diagnosis)
 
 ## References
 
